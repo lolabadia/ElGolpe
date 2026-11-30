@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>El Golpe - Inventario</title>
+    <script src="js/api.js" defer></script>
+    <script src="js/inventario.js" defer></script>
+</head>
+<body>
+<h1>Mi inventario</h1>
+
+<p>Usuario: <b id="nombreUsuario"></b> · Monedas: <b id="monedas"></b></p>
+<p><a href="tienda.html">Volver a la tienda</a> · <button id="cerrarSesion">Cerrar sesión</button></p>
+
+<table border="1" cellpadding="5">
+    <thead>
+    <tr><th>Objeto</th><th>Cantidad</th></tr>
+    </thead>
+    <tbody id="tablaInventario"></tbody>
+</table>
+
+<p id="mensaje"></p>
+</body>
+</html>
