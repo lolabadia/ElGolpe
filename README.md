@@ -53,3 +53,31 @@ graph TD
   - **Track**: Data model representing a music track.
 - **MyExceptionMapper**: Exception mapper to handle API errors.
 - **TrackNotFoundException**: Custom exception for tracks not found.
+
+## Capa ORM (issue #20)
+
+Los managers no escriben SQL: usan la libreria `edu.upc.dsa.orm`, que lee las clases del modelo por reflexion.
+
+```mermaid
+graph LR
+    S[Services REST] --> M[UsuarioManagerImpl]
+    M --> F[FactorySession.abrir]
+    F --> SI[SessionImpl]
+    SI --> Q[QueryHelper<br/>genera el SQL]
+    SI --> O[ObjectHelper<br/>reflexion]
+    SI --> C[Conexion] --> DB[(MariaDB)]
+```
+
+- **Convencion**: tabla = clase en minusculas con guion bajo (`EntradaInventario` -> `entrada_inventario`), columna = nombre del atributo, clave = atributo `id` (autoincremental, `0` = nuevo). Los `enum` se guardan por su nombre.
+- **Session**: `guardar`, `obtener`, `listar`, `buscar`, `buscarUno`, `actualizar`, `borrar`, `contar`, `borrarTodo`, `iniciarTransaccion/confirmar/deshacer`. Se cierra con try-with-resources.
+- **Seguridad**: los valores van siempre como `?` (PreparedStatement) y los nombres de columna solo se aceptan si son atributos de la clase.
+
+```java
+try (Session session = FactorySession.abrir()) {
+    Usuario u = session.guardar(new Usuario(0, "vera", "vera@mail.com", "1234", 100)); // u.getId() ya viene puesto
+    Usuario vera = session.buscarUno(Usuario.class, "nombre", "vera");
+}
+```
+
+Ya lo usa `UsuarioManagerImpl`. El resto de managers (tienda, museos, partidas) pueden migrar cuando toque; el issue #9 (museos) puede nacer ya sobre `session.listar(Museo.class)`.
+Tests: `QueryHelperTest` (sin BD) y `SessionImplTest` (contra `elgolpe_test`).
