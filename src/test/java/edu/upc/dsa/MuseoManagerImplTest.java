@@ -20,15 +20,15 @@ public class MuseoManagerImplTest {
     @Test
     public void testGetMuseos() {
         List<Museo> museos = mm.getMuseos();
-        Assert.assertTrue(museos.size() >= 2);
+        Assert.assertTrue(museos.size() >= 3);
         Assert.assertEquals(1, museos.get(0).getId()); // ordenados por id
-        Assert.assertEquals("Museo del Puerto", museos.get(0).getNombre());
+        Assert.assertEquals("BCBL", museos.get(0).getNombre());
     }
 
     @Test
     public void testGetMuseo() {
         Museo m = mm.getMuseo(2);
-        Assert.assertEquals("Galería Real", m.getNombre());
+        Assert.assertEquals("EESAB", m.getNombre());
         Assert.assertNull(mm.getMuseo(999));
     }
 
