@@ -78,7 +78,51 @@ INSERT IGNORE INTO objeto (id, nombre, descripcion, precio, efecto) VALUES
     (2, 'Bomba de humo', 'Te da una vida extra', 120, 'VIDA_EXTRA'),
     (3, 'Zapatillas silenciosas', 'Te mueves mas rapido', 200, 'MAS_VELOCIDAD');
 
--- Museos (los necesita el issue #10; el resto de museos y los vigilantes son del issue #9)
-INSERT IGNORE INTO museo (id, nombre, dificultad, ancho, alto, mapa, recompensa, nombreObra) VALUES
-    (1, 'Museo del Puerto', 1, 12, 8, '', 150, 'La Dama Azul'),
-    (2, 'Galería Real', 2, 12, 8, '', 300, 'El Retrato');
+-- Museos (issue #9). El mapa son 'alto' filas de 'ancho' caracteres unidas con salto de linea:
+--   # pared   . suelo   E entrada del jugador   O la obra que se roba
+-- ON DUPLICATE KEY UPDATE: si el museo ya existe (con el mapa vacio de antes) se le pone el mapa.
+INSERT INTO museo (id, nombre, dificultad, ancho, alto, mapa, recompensa, nombreObra) VALUES
+    (1, 'BCBL', 1, 12, 8, CONCAT_WS(CHAR(10),
+        '############',
+        '#E.........#',
+        '#.####.###.#',
+        '#......#...#',
+        '#.####...#.#',
+        '#.#..#.#.#.#',
+        '#....#.#..O#',
+        '############'), 150, 'La Dama Azul'),
+    (2, 'EESAB', 2, 12, 8, CONCAT_WS(CHAR(10),
+        '############',
+        '#E.....#...#',
+        '#.####.#.#.#',
+        '#.#....#.#.#',
+        '#.#.####.#.#',
+        '#.#......#.#',
+        '#.########O#',
+        '############'), 300, 'El Retrato'),
+    (3, 'EETAC', 3, 12, 8, CONCAT_WS(CHAR(10),
+        '############',
+        '#E..#......#',
+        '#.#.#.####.#',
+        '#.#...#....#',
+        '#.####.#.###',
+        '#......#...#',
+        '#.######.O.#',
+        '############'), 500, 'El Códice Perdido')
+ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), dificultad = VALUES(dificultad), ancho = VALUES(ancho),
+    alto = VALUES(alto), mapa = VALUES(mapa), recompensa = VALUES(recompensa), nombreObra = VALUES(nombreObra);
+
+-- Vigilantes. x = columna, y = fila (desde 0, arriba a la izquierda), siempre sobre suelo.
+-- GUARDIA: camina de un punto a otro de 'ruta' ("x,y;x,y"). CAMARA: fija, solo mira hacia 'direccion'.
+INSERT IGNORE INTO vigilante (id, museoId, tipo, x, y, direccion, ruta) VALUES
+    (1, 1, 'GUARDIA', 2, 3, 'ESTE', '2,3;6,3'),
+    (2, 1, 'CAMARA', 8, 5, 'NORTE', ''),
+    (3, 2, 'GUARDIA', 3, 3, 'ESTE', '3,3;6,3'),
+    (4, 2, 'GUARDIA', 8, 1, 'SUR', '8,1;8,4'),
+    (5, 2, 'CAMARA', 4, 1, 'ESTE', ''),
+    (6, 2, 'CAMARA', 10, 2, 'SUR', ''),
+    (7, 3, 'GUARDIA', 5, 1, 'ESTE', '5,1;10,1'),
+    (8, 3, 'GUARDIA', 7, 3, 'ESTE', '7,3;10,3'),
+    (9, 3, 'GUARDIA', 1, 2, 'SUR', '1,2;1,5'),
+    (10, 3, 'CAMARA', 3, 3, 'ESTE', ''),
+    (11, 3, 'CAMARA', 8, 5, 'SUR', '');
