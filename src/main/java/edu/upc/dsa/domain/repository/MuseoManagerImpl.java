@@ -1,15 +1,19 @@
 package edu.upc.dsa.domain.repository;
 
 import edu.upc.dsa.domain.models.Museo;
-import edu.upc.dsa.util.Conexion;
+import edu.upc.dsa.domain.models.Vigilante;
+import edu.upc.dsa.exceptions.MuseoNoEncontrado;
+import edu.upc.dsa.orm.FactorySession;
+import edu.upc.dsa.orm.Session;
 import org.apache.log4j.Logger;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.util.Collections;
+import java.util.List;
 
-// Minimo para el issue #10. La lista de museos (GET /museos) y los vigilantes son del issue #9.
+/**
+ * Museos y sus vigilantes. Solo lectura: los datos vienen de esquema.sql.
+ * Usa la capa ORM, igual que UsuarioManagerImpl.
+ */
 public class MuseoManagerImpl implements MuseoManager {
     final static Logger logger = Logger.getLogger(MuseoManagerImpl.class);
     private static MuseoManager instance;
@@ -23,22 +27,37 @@ public class MuseoManagerImpl implements MuseoManager {
     }
 
     @Override
+    public List<Museo> getMuseos() {
+        logger.info("getMuseos");
+        try (Session session = FactorySession.abrir()) {
+            List<Museo> museos = session.listar(Museo.class);
+            logger.info("getMuseos retorna " + museos.size() + " museos");
+            return museos;
+        }
+    }
+
+    @Override
     public Museo getMuseo(int id) {
         logger.info("getMuseo " + id);
-        try (Connection c = Conexion.getConnection()) {
-            PreparedStatement ps = c.prepareStatement("SELECT * FROM museo WHERE id = ?");
-            ps.setInt(1, id);
-            ResultSet rs = ps.executeQuery();
-            Museo m = null;
-            if (rs.next()) {
-                m = new Museo(rs.getInt("id"), rs.getString("nombre"), rs.getInt("dificultad"), rs.getInt("ancho"),
-                        rs.getInt("alto"), rs.getString("mapa"), rs.getInt("recompensa"), rs.getString("nombreObra"));
-            }
+        try (Session session = FactorySession.abrir()) {
+            Museo m = session.obtener(Museo.class, id);
             logger.info("getMuseo retorna " + m);
             return m;
-        } catch (SQLException e) {
-            logger.error("error de base de datos: " + e.getMessage());
-            throw new RuntimeException("error de base de datos: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public List<Vigilante> getVigilantes(int museoId) throws MuseoNoEncontrado {
+        logger.info("getVigilantes del museo " + museoId);
+        try (Session session = FactorySession.abrir()) {
+            if (session.obtener(Museo.class, museoId) == null) {
+                logger.error("no existe el museo " + museoId);
+                throw new MuseoNoEncontrado();
+            }
+            List<Vigilante> vigilantes = session.buscar(Vigilante.class,
+                    Collections.<String, Object>singletonMap("museoId", museoId));
+            logger.info("getVigilantes retorna " + vigilantes.size() + " vigilantes");
+            return vigilantes;
         }
     }
 }
