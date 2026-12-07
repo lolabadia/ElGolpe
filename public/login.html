@@ -4,14 +4,15 @@
     <meta charset="UTF-8">
     <title>El Golpe - Login</title>
     <script src="js/api.js" defer></script>
+    <script src="js/validacion.js" defer></script>
     <script src="js/login.js" defer></script>
 </head>
 <body>
 <h1>Iniciar sesión</h1>
 
-<form id="formLogin">
-    <p>Nombre: <input type="text" id="nombre" required></p>
-    <p>Contraseña: <input type="password" id="password" required></p>
+<form id="formLogin" novalidate>
+    <p>Nombre: <input type="text" id="nombre"></p>
+    <p>Contraseña: <input type="password" id="password"></p>
     <button type="submit">Entrar</button>
 </form>
 

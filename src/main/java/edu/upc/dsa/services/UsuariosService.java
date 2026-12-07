@@ -27,6 +27,7 @@ import edu.upc.dsa.exceptions.ObjetoNoEncontrado;
 import edu.upc.dsa.exceptions.ObjetosNoDisponibles;
 import edu.upc.dsa.exceptions.UsuarioNoEncontrado;
 import edu.upc.dsa.exceptions.UsuarioYaExiste;
+import edu.upc.dsa.util.Validador;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
@@ -61,13 +62,16 @@ public class UsuariosService {
     @ApiOperation(value = "Crear una cuenta nueva")
     @ApiResponses(value = {
             @ApiResponse(code = 201, message = "Usuario creado", response = UsuarioTO.class),
-            @ApiResponse(code = 400, message = "Falta algun campo"),
+            @ApiResponse(code = 400, message = "Falta algun campo o no es valido (el motivo va en el cuerpo)"),
             @ApiResponse(code = 409, message = "Ya existe un usuario con ese nombre")
     })
     public Response registro(RegistroTO r) {
-        if (r == null || vacio(r.getNombre()) || vacio(r.getEmail()) || vacio(r.getPassword())) {
-            return Response.status(400).build();
-        }
+        if (r == null) return error400("Faltan los datos");
+        String error = Validador.primerError(
+                Validador.validarNombre(r.getNombre()),
+                Validador.validarEmail(r.getEmail()),
+                Validador.validarPassword(r.getPassword()));
+        if (error != null) return error400(error);
         try {
             Usuario u = um.registrar(r.getNombre(), r.getEmail(), r.getPassword());
             return Response.status(201).entity(new UsuarioTO(u)).build();
@@ -88,7 +92,7 @@ public class UsuariosService {
     })
     public Response login(LoginTO l) {
         if (l == null || vacio(l.getNombre()) || vacio(l.getPassword())) {
-            return Response.status(400).build();
+            return error400("Falta el nombre o la contraseña");
         }
         try {
             Usuario u = um.login(l.getNombre(), l.getPassword());
@@ -110,9 +114,9 @@ public class UsuariosService {
             @ApiResponse(code = 404, message = "No existe el usuario o el objeto")
     })
     public Response comprar(@PathParam("id") int id, CompraTO c) {
-        if (c == null || c.getObjetoId() == null || c.getCantidad() <= 0) {
-            return Response.status(400).build();
-        }
+        if (c == null || c.getObjetoId() == null) return error400("Falta el objeto");
+        String error = Validador.validarCantidad(c.getCantidad());
+        if (error != null) return error400(error);
         try {
             Compra compra = tm.comprar(id, c.getObjetoId(), c.getCantidad());
             int monedas = um.getUsuario(id).getMonedas();
@@ -180,6 +184,11 @@ public class UsuariosService {
         } catch (ObjetosNoDisponibles e) {
             return Response.status(409).build();
         }
+    }
+
+    /** 400 con el motivo en texto, para que la web y Android lo puedan mostrar. */
+    private Response error400(String motivo) {
+        return Response.status(400).entity(motivo).type(MediaType.TEXT_PLAIN + ";charset=UTF-8").build();
     }
 
     private boolean vacio(String s) {
