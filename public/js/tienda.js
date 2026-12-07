@@ -13,7 +13,7 @@ function crearFila(o) {
         "<td>" + o.nombre + "</td>" +
         "<td>" + o.descripcion + "</td>" +
         "<td>" + o.precio + " monedas</td>" +
-        "<td><input type='number' min='1' value='1' id='cant" + o.id + "' style='width:50px'></td>" +
+        "<td><input type='number' min='1' max='99' step='1' value='1' id='cant" + o.id + "' style='width:50px'></td>" +
         "<td><button>Comprar</button></td>";
     fila.querySelector("button").addEventListener("click", function () {
         comprar(o.id);
@@ -36,7 +36,13 @@ async function cargarObjetos() {
 }
 
 async function comprar(objetoId) {
-    const cantidad = parseInt(document.getElementById("cant" + objetoId).value);
+    const texto = document.getElementById("cant" + objetoId).value;
+    const error = validarCantidad(texto);
+    if (error !== null) {
+        mostrarMensaje(error);
+        return;
+    }
+    const cantidad = Number(texto);
 
     try {
         const res = await fetch(API + "/usuarios/" + usuario.id + "/compras", {
@@ -54,7 +60,7 @@ async function comprar(objetoId) {
         } else if (res.status === 402) {
             mostrarMensaje("No tienes monedas suficientes.");
         } else if (res.status === 400) {
-            mostrarMensaje("La cantidad no es válida.");
+            mostrarMensaje(await motivoDelServidor(res, "La cantidad no es válida."));
         } else if (res.status === 404) {
             mostrarMensaje("No existe el usuario o el objeto.");
         } else {
