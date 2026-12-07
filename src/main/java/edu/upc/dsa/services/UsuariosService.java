@@ -13,6 +13,8 @@ import edu.upc.dsa.domain.repository.UsuarioManager;
 import edu.upc.dsa.domain.repository.UsuarioManagerImpl;
 import edu.upc.dsa.dto.CompraRespuestaTO;
 import edu.upc.dsa.dto.CompraTO;
+import edu.upc.dsa.dto.DevolucionRespuestaTO;
+import edu.upc.dsa.dto.DevolucionTO;
 import edu.upc.dsa.dto.InventarioTO;
 import edu.upc.dsa.dto.LoginTO;
 import edu.upc.dsa.dto.ObjetoUsadoTO;
@@ -121,6 +123,32 @@ public class UsuariosService {
             return Response.status(404).build();
         } catch (MonedasInsuficientes e) {
             return Response.status(402).build();
+        }
+    }
+
+    @POST
+    @Path("/{id}/devoluciones")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    @ApiOperation(value = "Devolver objetos del inventario a la tienda")
+    @ApiResponses(value = {
+            @ApiResponse(code = 201, message = "Devolucion realizada", response = DevolucionRespuestaTO.class),
+            @ApiResponse(code = 400, message = "Falta el objetoId o la cantidad no es valida"),
+            @ApiResponse(code = 404, message = "No existe el usuario o el objeto"),
+            @ApiResponse(code = 409, message = "El usuario no tiene tantas unidades de ese objeto")
+    })
+    public Response devolver(@PathParam("id") int id, DevolucionTO d) {
+        if (d == null || d.getObjetoId() == null || d.getCantidad() <= 0) {
+            return Response.status(400).build();
+        }
+        try {
+            int devueltas = tm.devolver(id, d.getObjetoId(), d.getCantidad());
+            int monedas = um.getUsuario(id).getMonedas();
+            return Response.status(201).entity(new DevolucionRespuestaTO(d.getObjetoId(), d.getCantidad(), devueltas, monedas)).build();
+        } catch (UsuarioNoEncontrado | ObjetoNoEncontrado e) {
+            return Response.status(404).build();
+        } catch (ObjetosNoDisponibles e) {
+            return Response.status(409).build();
         }
     }
 

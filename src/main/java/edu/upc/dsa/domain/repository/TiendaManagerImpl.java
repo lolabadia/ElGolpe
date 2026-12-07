@@ -6,6 +6,7 @@ import edu.upc.dsa.domain.models.Objeto;
 import edu.upc.dsa.domain.models.Usuario;
 import edu.upc.dsa.exceptions.MonedasInsuficientes;
 import edu.upc.dsa.exceptions.ObjetoNoEncontrado;
+import edu.upc.dsa.exceptions.ObjetosNoDisponibles;
 import edu.upc.dsa.exceptions.UsuarioNoEncontrado;
 import edu.upc.dsa.util.Conexion;
 import org.apache.log4j.Logger;
@@ -123,6 +124,65 @@ public class TiendaManagerImpl implements TiendaManager {
             } catch (SQLException e) {
                 c.rollback();
                 logger.error("compra cancelada (rollback)");
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw errorBD(e);
+        }
+    }
+
+    @Override
+    public int devolver(int usuarioId, int objetoId, int cantidad) throws UsuarioNoEncontrado, ObjetoNoEncontrado, ObjetosNoDisponibles {
+        logger.info("devolver usuario " + usuarioId + ", objeto " + objetoId + ", cantidad " + cantidad);
+        if (cantidad <= 0) {
+            logger.error("cantidad invalida " + cantidad);
+            throw new IllegalArgumentException("cantidad invalida");
+        }
+        if (UsuarioManagerImpl.getInstance().getUsuario(usuarioId) == null) {
+            logger.error("no existe el usuario " + usuarioId);
+            throw new UsuarioNoEncontrado();
+        }
+        Objeto o = getObjeto(objetoId);
+        if (o == null) {
+            logger.error("no existe el objeto " + objetoId);
+            throw new ObjetoNoEncontrado();
+        }
+        int monedasDevueltas = o.getPrecio() * cantidad;
+
+        try (Connection c = Conexion.getConnection()) {
+            // las operaciones van juntas: o se hacen todas o ninguna
+            c.setAutoCommit(false);
+            try {
+                // solo resta si tiene suficientes unidades (la comprobacion y la resta van en una sola sentencia)
+                PreparedStatement ps = c.prepareStatement(
+                        "UPDATE entrada_inventario SET cantidad = cantidad - ? WHERE usuarioId = ? AND objetoId = ? AND cantidad >= ?");
+                ps.setInt(1, cantidad);
+                ps.setInt(2, usuarioId);
+                ps.setInt(3, objetoId);
+                ps.setInt(4, cantidad);
+                if (ps.executeUpdate() == 0) {
+                    c.rollback();
+                    logger.error("el usuario no tiene " + cantidad + " unidades del objeto " + objetoId);
+                    throw new ObjetosNoDisponibles();
+                }
+
+                // si se queda sin unidades, se quita la entrada del inventario
+                ps = c.prepareStatement("DELETE FROM entrada_inventario WHERE usuarioId = ? AND objetoId = ? AND cantidad = 0");
+                ps.setInt(1, usuarioId);
+                ps.setInt(2, objetoId);
+                ps.executeUpdate();
+
+                ps = c.prepareStatement("UPDATE usuario SET monedas = monedas + ? WHERE id = ?");
+                ps.setInt(1, monedasDevueltas);
+                ps.setInt(2, usuarioId);
+                ps.executeUpdate();
+
+                c.commit();
+                logger.info("devolucion realizada: " + cantidad + " x objeto " + objetoId + ", +" + monedasDevueltas + " monedas");
+                return monedasDevueltas;
+            } catch (SQLException e) {
+                c.rollback();
+                logger.error("devolucion cancelada (rollback)");
                 throw e;
             }
         } catch (SQLException e) {
