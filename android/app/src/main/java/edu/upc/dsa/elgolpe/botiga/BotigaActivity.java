@@ -38,6 +38,7 @@ public class BotigaActivity extends AppCompatActivity {
     private TextView tvMonedes, tvMissatge;
     private ProgressBar progress;
     private RecyclerView recycler;
+    private boolean enviant = false; // evita comprar dues vegades amb dos tocs seguits
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -112,12 +113,15 @@ public class BotigaActivity extends AppCompatActivity {
     }
 
     private void comprar(Objeto o, int quantitat) {
+        if (enviant) return;
+        enviant = true;
         progress.setVisibility(View.VISIBLE);
 
         ApiClient.getApi().comprar(sessio.getUsuarioId(), new CompraRequest(o.getId(), quantitat))
                 .enqueue(new Callback<CompraRespuesta>() {
                     @Override
                     public void onResponse(@NonNull Call<CompraRespuesta> call, @NonNull Response<CompraRespuesta> response) {
+                        enviant = false;
                         progress.setVisibility(View.GONE);
                         if (response.code() == 201 && response.body() != null) {
                             sessio.setMonedas(response.body().getMonedasRestantes());
@@ -136,6 +140,7 @@ public class BotigaActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure(@NonNull Call<CompraRespuesta> call, @NonNull Throwable t) {
+                        enviant = false;
                         progress.setVisibility(View.GONE);
                         avisar(getString(R.string.error_connexio));
                     }
