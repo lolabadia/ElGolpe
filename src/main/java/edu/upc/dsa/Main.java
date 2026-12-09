@@ -17,8 +17,14 @@ import java.net.URI;
  *
  */
 public class Main {
-    // Base URI the Grizzly HTTP server will listen on
-    public static final String BASE_URI = "http://localhost:8080/dsaApp/";
+    // Puerto: variable de entorno SERVER_PORT (por defecto 8080)
+    public static final String PUERTO = System.getenv("SERVER_PORT") != null ? System.getenv("SERVER_PORT") : "8080";
+
+    // Nombre con el que se ve el servidor desde fuera (para Swagger): SERVER_PUBLIC_HOST, p. ej. dsa3.upc.edu:8080
+    public static final String HOST_PUBLICO = System.getenv("SERVER_PUBLIC_HOST") != null ? System.getenv("SERVER_PUBLIC_HOST") : "localhost:" + PUERTO;
+
+    // 0.0.0.0 = acepta conexiones de cualquier ordenador (con localhost solo aceptaria las del propio ordenador)
+    public static final String BASE_URI = "http://0.0.0.0:" + PUERTO + "/dsaApp/";
 
     /**
      * Starts Grizzly HTTP server exposing JAX-RS resources defined in this application.
@@ -34,7 +40,7 @@ public class Main {
 
         BeanConfig beanConfig = new BeanConfig();
 
-        beanConfig.setHost("localhost:8080");
+        beanConfig.setHost(HOST_PUBLICO);
         beanConfig.setBasePath("/dsaApp");
         beanConfig.setContact("support@example.com");
         beanConfig.setDescription("REST API del joc El Golpe");
@@ -70,7 +76,17 @@ public class Main {
         System.out.println(String.format("Jersey app started with WADL available at "
                 + "%sapplication.wadl\nHit enter to stop it...", BASE_URI));
 
-        System.in.read();
+        Runtime.getRuntime().addShutdownHook(new Thread(server::shutdownNow));
+
+        // Con teclado: Enter para parar. Sin teclado (nohup, screen...) read() devuelve -1 de golpe:
+        // en ese caso nos quedamos esperando para que el servidor no se apague solo.
+        if (System.in.read() == -1) {
+            try {
+                Thread.currentThread().join();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
         server.stop();
     }
 }
