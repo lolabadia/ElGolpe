@@ -36,7 +36,7 @@ public class SessionImpl implements Session {
 
         List<Object> valores = new ArrayList<>();
         for (Field f : ObjectHelper.campos(clase)) {
-            if (idGenerado && f == id) continue;
+            if (idGenerado && f.equals(id)) continue;
             valores.add(ObjectHelper.aBD(ObjectHelper.getValor(objeto, f)));
         }
         try (PreparedStatement ps = conexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -110,7 +110,7 @@ public class SessionImpl implements Session {
 
         List<Object> valores = new ArrayList<>();
         for (Field f : ObjectHelper.campos(clase)) {
-            if (f == id) continue;
+            if (f.equals(id)) continue;
             valores.add(ObjectHelper.aBD(ObjectHelper.getValor(objeto, f)));
         }
         valores.add(ObjectHelper.getValor(objeto, id)); // el id va el ultimo, en el WHERE
