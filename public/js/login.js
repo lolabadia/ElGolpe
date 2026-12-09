@@ -1,5 +1,7 @@
 // Página de login: inicia sesión con POST /usuarios/login y guarda el usuario.
 
+redirigirSiHaySesion();
+
 async function login(datos) {
     const res = await fetch(API + "/usuarios/login", {
         method: "POST",

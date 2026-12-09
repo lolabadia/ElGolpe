@@ -1,5 +1,7 @@
 // Página de registro: crea una cuenta nueva con POST /usuarios/registro.
 
+redirigirSiHaySesion();
+
 async function registrar(datos) {
     const res = await fetch(API + "/usuarios/registro", {
         method: "POST",

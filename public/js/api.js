@@ -4,7 +4,11 @@ const API = "/dsaApp/elgolpe";
 
 // Devuelve el usuario guardado al hacer login, o null si no hay sesión.
 function getUsuario() {
-    return JSON.parse(localStorage.getItem("usuario"));
+    try {
+        return JSON.parse(localStorage.getItem("usuario"));
+    } catch (e) {
+        return null;
+    }
 }
 
 function guardarUsuario(usuario) {
@@ -13,16 +17,26 @@ function guardarUsuario(usuario) {
 
 function cerrarSesion() {
     localStorage.removeItem("usuario");
-    window.location.href = "login.html";
+    window.location.replace("login.html");
 }
 
 // Para las páginas que necesitan sesión: si no hay usuario, vuelve al login.
 function comprobarSesion() {
     const usuario = getUsuario();
-    if (!usuario) {
-        window.location.href = "login.html";
+    if (!usuario || usuario.id === undefined) {
+        localStorage.removeItem("usuario");
+        window.location.replace("login.html");
+        return null;
     }
     return usuario;
+}
+
+// Para login y registro: si ya hay sesión, no tiene sentido volver a entrar.
+function redirigirSiHaySesion() {
+    const usuario = getUsuario();
+    if (usuario && usuario.id !== undefined) {
+        window.location.replace("tienda.html");
+    }
 }
 
 function mostrarMensaje(texto) {
