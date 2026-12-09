@@ -1,5 +1,7 @@
 // Página de login: inicia sesión con POST /usuarios/login y guarda el usuario.
 
+redirigirSiHaySesion();
+
 async function login(datos) {
     const res = await fetch(API + "/usuarios/login", {
         method: "POST",
@@ -14,7 +16,7 @@ async function login(datos) {
     } else if (res.status === 401) {
         mostrarMensaje("Nombre o contraseña incorrectos.");
     } else if (res.status === 400) {
-        mostrarMensaje("Rellena el nombre y la contraseña.");
+        mostrarMensaje(await motivoDelServidor(res, "Rellena el nombre y la contraseña."));
     } else {
         mostrarMensaje("Error " + res.status);
     }
@@ -24,9 +26,14 @@ async function enviarFormulario(e) {
     e.preventDefault();
 
     const datos = {
-        nombre: document.getElementById("nombre").value,
+        nombre: document.getElementById("nombre").value.trim(),
         password: document.getElementById("password").value
     };
+
+    if (datos.nombre === "" || datos.password === "") {
+        mostrarMensaje("Rellena el nombre y la contraseña.");
+        return;
+    }
 
     try {
         await login(datos);

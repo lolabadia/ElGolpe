@@ -4,6 +4,7 @@ App Android (Java) del joc El Golpe. Fa servir l'API REST del servidor d'aquest 
 
 ## Què hi ha fet
 
+- **Splash screen** (`SplashActivity`): és la primera pantalla en obrir l'app. Mostra el nom del joc durant 1,5 segons. Després va a la pantalla principal si hi ha una sessió guardada a SharedPreferences, o al login si no n'hi ha.
 - **Client Retrofit** (`api/ApiClient.java`, `api/ElGolpeApi.java`): una sola instància per a tota l'app, amb Gson i el log de les peticions al Logcat (filtre `okhttp`).
 - **Registre** (`RegisterActivity`): crida `POST /usuarios/registro`. Comprova abans d'enviar res que hi hagi tots els camps, que el correu sigui vàlid i que les dues contrasenyes coincideixin. Mostra els errors 400 i 409 del servidor. Si el compte es crea, la sessió queda iniciada.
 - **Login** (`LoginActivity`): crida `POST /usuarios/login` i mostra els errors 400 i 401. Guarda l'usuari (id, nom, email i monedes) a SharedPreferences amb `SessionManager`. Si en tornar a obrir l'app ja hi ha una sessió guardada, entra directament.

@@ -36,7 +36,7 @@ public class QueryHelperTest {
         Assert.assertEquals("SELECT * FROM usuario WHERE nombre = ? AND email = ? ORDER BY id",
                 QueryHelper.select(Usuario.class, Arrays.asList("nombre", "email")));
         // sin campo id no hay ORDER BY
-        Assert.assertEquals("SELECT * FROM entrada_inventario WHERE usuarioId = ?",
+        Assert.assertEquals("SELECT * FROM entrada_inventario WHERE usuarioId = ? ORDER BY id",
                 QueryHelper.select(EntradaInventario.class, Collections.singletonList("usuarioId")));
     }
 
@@ -55,6 +55,11 @@ public class QueryHelperTest {
         // un campo que no existe se rechaza (asi no se cuela texto raro en el SQL)
         Assert.assertThrows(ORMException.class, () -> ObjectHelper.campo(Usuario.class, "nombre; DROP TABLE usuario"));
         // por id solo se puede si la clase tiene "id"
-        Assert.assertThrows(ORMException.class, () -> QueryHelper.update(EntradaInventario.class));
+        Assert.assertThrows(ORMException.class, () -> QueryHelper.update(SinId.class));
+    }
+
+    /** Clase de prueba sin atributo "id" (todas las del modelo ya lo tienen). */
+    static class SinId {
+        int valor;
     }
 }

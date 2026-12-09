@@ -19,13 +19,27 @@ CREATE TABLE IF NOT EXISTS objeto (
 ) DEFAULT CHARSET = utf8mb4;
 
 CREATE TABLE IF NOT EXISTS entrada_inventario (
+    id INT AUTO_INCREMENT PRIMARY KEY,
     usuarioId INT NOT NULL,
     objetoId INT NOT NULL,
     cantidad INT NOT NULL,
-    PRIMARY KEY (usuarioId, objetoId),
+    UNIQUE KEY usuario_objeto (usuarioId, objetoId),
     FOREIGN KEY (usuarioId) REFERENCES usuario (id),
     FOREIGN KEY (objetoId) REFERENCES objeto (id)
 ) DEFAULT CHARSET = utf8mb4;
+
+-- Bases antiguas: entrada_inventario tenia PRIMARY KEY (usuarioId, objetoId) y no tenia id (issue #25).
+-- Primero el UNIQUE (la clave foranea de usuarioId usa ese indice), despues se cambia la clave primaria.
+-- Solo se hace si falta la columna id, asi el script se puede ejecutar varias veces sin perder datos.
+ALTER TABLE entrada_inventario ADD UNIQUE KEY IF NOT EXISTS usuario_objeto (usuarioId, objetoId);
+SET @sinId = (SELECT COUNT(*) = 0 FROM information_schema.COLUMNS
+              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'entrada_inventario' AND COLUMN_NAME = 'id');
+SET @sql = IF(@sinId,
+              'ALTER TABLE entrada_inventario DROP PRIMARY KEY, ADD COLUMN id INT AUTO_INCREMENT PRIMARY KEY FIRST',
+              'DO 0');
+PREPARE migrar FROM @sql;
+EXECUTE migrar;
+DEALLOCATE PREPARE migrar;
 
 CREATE TABLE IF NOT EXISTS compra (
     id INT AUTO_INCREMENT PRIMARY KEY,

@@ -2,20 +2,33 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/splash_fons"
     android:gravity="center"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:padding="32dp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textAppearance="?attr/textAppearanceHeadline4" />
+        android:letterSpacing="0.15"
+        android:text="@string/splash_titol"
+        android:textColor="@color/splash_text"
+        android:textSize="44sp"
+        android:textStyle="bold" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="@string/splash_lema"
-        android:textAppearance="?attr/textAppearanceSubtitle1" />
+        android:gravity="center"
+        android:text="@string/splash_subtitol"
+        android:textColor="@color/splash_subtext"
+        android:textSize="16sp" />
+
+    <ProgressBar
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginTop="40dp"
+        android:indeterminateTint="@color/splash_text" />
 
 </LinearLayout>

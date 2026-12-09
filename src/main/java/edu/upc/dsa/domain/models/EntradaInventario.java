@@ -1,6 +1,7 @@
 package edu.upc.dsa.domain.models;
 
 public class EntradaInventario {
+    private int id;
     private int usuarioId;
     private int objetoId;
     private int cantidad;
@@ -9,9 +10,22 @@ public class EntradaInventario {
     }
 
     public EntradaInventario(int usuarioId, int objetoId, int cantidad) {
+        this(0, usuarioId, objetoId, cantidad);
+    }
+
+    public EntradaInventario(int id, int usuarioId, int objetoId, int cantidad) {
+        this.id = id;
         this.usuarioId = usuarioId;
         this.objetoId = objetoId;
         this.cantidad = cantidad;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public int getUsuarioId() {
@@ -41,7 +55,8 @@ public class EntradaInventario {
     @Override
     public String toString() {
         return "EntradaInventario{" +
-                "usuarioId=" + usuarioId +
+                "id=" + id +
+                ", usuarioId=" + usuarioId +
                 ", objetoId=" + objetoId +
                 ", cantidad=" + cantidad +
                 "}";
