@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="splash_titol">EL GOLPE</string>
+    <string name="splash_subtitol">Un museu, una nit, una sola oportunitat.</string>
+
+    <color name="splash_fons">#121212</color>
+    <color name="splash_text">#FFFFFF</color>
+    <color name="splash_subtext">#B0B0B0</color>
+</resources>

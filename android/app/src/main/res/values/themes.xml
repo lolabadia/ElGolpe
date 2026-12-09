@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.ElGolpe" parent="Theme.MaterialComponents.DayNight.DarkActionBar" />
+
+    <!-- Splash: pantalla completa fosca, sense barra de títol -->
+    <style name="Theme.ElGolpe.Splash" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/splash_fons</item>
+        <item name="android:statusBarColor">@color/splash_fons</item>
+        <item name="android:navigationBarColor">@color/splash_fons</item>
+    </style>
 </resources>
