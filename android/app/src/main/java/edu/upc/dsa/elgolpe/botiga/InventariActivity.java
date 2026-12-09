@@ -35,6 +35,7 @@ public class InventariActivity extends AppCompatActivity {
     private TextView tvMonedes, tvMissatge;
     private ProgressBar progress;
     private RecyclerView recycler;
+    private boolean enviant = false; // evita retornar dues vegades amb dos tocs seguits
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -108,12 +109,15 @@ public class InventariActivity extends AppCompatActivity {
     }
 
     private void retornar(InventarioItem item, int quantitat) {
+        if (enviant) return;
+        enviant = true;
         progress.setVisibility(View.VISIBLE);
 
         ApiClient.getApi().retornar(sessio.getUsuarioId(), new DevolucionRequest(item.getObjetoId(), quantitat))
                 .enqueue(new Callback<DevolucionRespuesta>() {
                     @Override
                     public void onResponse(@NonNull Call<DevolucionRespuesta> call, @NonNull Response<DevolucionRespuesta> response) {
+                        enviant = false;
                         progress.setVisibility(View.GONE);
                         if (response.code() == 201 && response.body() != null) {
                             sessio.setMonedas(response.body().getMonedasRestantes());
@@ -136,6 +140,7 @@ public class InventariActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure(@NonNull Call<DevolucionRespuesta> call, @NonNull Throwable t) {
+                        enviant = false;
                         progress.setVisibility(View.GONE);
                         avisar(getString(R.string.error_connexio));
                     }

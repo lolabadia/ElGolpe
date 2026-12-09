@@ -2,6 +2,9 @@
 <resources>
     <string name="app_name">El Golpe</string>
 
+    <!-- Splash -->
+    <string name="splash_lema">Robar és un art</string>
+
     <!-- Camps -->
     <string name="camp_nom">Nom d\'usuari</string>
     <string name="camp_email">Correu electrònic</string>
