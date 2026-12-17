@@ -37,6 +37,8 @@ public class MainActivity extends AppCompatActivity {
         Button btnPerfil = findViewById(R.id.btnPerfil);
         btnPerfil.setOnClickListener(v -> startActivity(new Intent(this, PerfilActivity.class)));
 
+        findViewById(R.id.btnVideos).setOnClickListener(v -> startActivity(new Intent(this, VideosActivity.class)));
+
         Button btnTancarSessio = findViewById(R.id.btnTancarSessio);
         btnTancarSessio.setOnClickListener(v -> {
             sessio.cerrarSesion();

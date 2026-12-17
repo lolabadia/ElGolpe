@@ -13,6 +13,7 @@ import edu.upc.dsa.elgolpe.models.Objeto;
 import edu.upc.dsa.elgolpe.models.PartidaHistorial;
 import edu.upc.dsa.elgolpe.models.RegistroRequest;
 import edu.upc.dsa.elgolpe.models.Usuario;
+import edu.upc.dsa.elgolpe.VideosActivity;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
@@ -63,4 +64,7 @@ public interface ElGolpeApi {
      */
     @POST("usuarios/{id}/devoluciones")
     Call<DevolucionRespuesta> retornar(@Path("id") int usuarioId, @Body DevolucionRequest body);
+
+    @GET("media")
+    Call<List<VideosActivity.Video>> getVideos();
 }
