@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mínim 2: insígnies de l'usuari -->
+    <string name="perfil_insignies">Les meves insígnies</string>
+    <string name="insignies_titol">Insígnies</string>
+    <string name="insignies_buit">Encara no tens cap insígnia.</string>
+    <string name="insignies_reintentar">Toca aquí per tornar-ho a provar.</string>
+    <string name="insignies_imatge">Imatge de la insígnia</string>
+</resources>

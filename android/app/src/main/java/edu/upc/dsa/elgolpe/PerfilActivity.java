@@ -38,6 +38,7 @@ import java.util.List;
  * L'avatar es carrega des d'una URL amb Glide. Serveix de base per afegir-hi les insígnies o l'idioma.
  * Sota les dades hi ha l'historial de partides (issue #51), que sí es demana a l'API.
  * Des d'aquí també es pot eliminar el compte (issue #52), confirmant-ho amb la contrasenya.
+ * Mínim 2: botó per veure les insígnies de l'usuari (InsigniesActivity).
  */
 public class PerfilActivity extends AppCompatActivity {
 
@@ -61,6 +62,14 @@ public class PerfilActivity extends AppCompatActivity {
         progress = findViewById(R.id.progress);
         btnEliminar = findViewById(R.id.btnEliminar);
         btnEliminar.setOnClickListener(v -> demanarConfirmacio());
+
+        // Mínim 2: obre la llista d'insígnies d'aquest usuari (li passem l'id a l'Intent)
+        Button btnInsignies = findViewById(R.id.btnInsignies);
+        btnInsignies.setOnClickListener(v -> {
+            Intent intent = new Intent(this, InsigniesActivity.class);
+            intent.putExtra(InsigniesActivity.EXTRA_USUARI_ID, sessio.getUsuarioId());
+            startActivity(intent);
+        });
 
         RecyclerView rvHistorial = findViewById(R.id.rvHistorial);
         rvHistorial.setLayoutManager(new LinearLayoutManager(this));
