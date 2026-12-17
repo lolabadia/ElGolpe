@@ -58,5 +58,11 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 
+        <activity
+            android:name=".InsigniesActivity"
+            android:screenOrientation="portrait"
+            android:exported="false"
+            android:parentActivityName=".PerfilActivity" />
+
     </application>
 </manifest>

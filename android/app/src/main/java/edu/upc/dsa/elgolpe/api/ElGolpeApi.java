@@ -7,6 +7,7 @@ import edu.upc.dsa.elgolpe.models.CompraRespuesta;
 import edu.upc.dsa.elgolpe.models.DevolucionRequest;
 import edu.upc.dsa.elgolpe.models.DevolucionRespuesta;
 import edu.upc.dsa.elgolpe.models.EliminarCuentaRequest;
+import edu.upc.dsa.elgolpe.models.Insignia;
 import edu.upc.dsa.elgolpe.models.InventarioItem;
 import edu.upc.dsa.elgolpe.models.LoginRequest;
 import edu.upc.dsa.elgolpe.models.Objeto;
@@ -63,4 +64,10 @@ public interface ElGolpeApi {
      */
     @POST("usuarios/{id}/devoluciones")
     Call<DevolucionRespuesta> retornar(@Path("id") int usuarioId, @Body DevolucionRequest body);
+
+    // ---------- Mínim 2: insígnies ----------
+
+    /** 200 insígnies de l'usuari (cada usuari en té de diferents) */
+    @GET("user/{id}/badges")
+    Call<List<Insignia>> getInsignias(@Path("id") int usuarioId);
 }
