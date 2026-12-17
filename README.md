@@ -158,3 +158,43 @@ La usan `UsuarioManagerImpl`, `MuseoManagerImpl` y `PartidaManagerImpl`. `Tienda
 - Lista de museos y detalle en Android (#49).
 - `TiendaManager` sobre el ORM, sin SQL fuera del ORM (#23, #39).
 - Despliegue en producción en dsa3 (#29): preparado en [`DESPLIEGUE.md`](DESPLIEGUE.md), sin probar en la máquina real.
+
+## Mínimo 2 · Lola (G3) · EJ1: Insignias
+
+Lista de insignias de un usuario --> se ve desde su perfil en la app Android
+
+
+### Qué he hecho
+**Backend**
+- Nuevo srvicio `InsigniasService` con la ruta `GET /user/{id}/badges` (sale en Swagger).
+- Devuelve lista de insignias con `name` y `avatar` (la URL de la imagen).
+- Es una ruta dummy: no usa la base de datos. Cada usuario tiene insignias diferentes según su id, y la petición se muestra por la consola del servidor.
+- Para las insignias he reutilizado los iconos de la tienda que ya teniamos puestos en la web del proyecto (`public/img/objetos/`) para que tenga mas sentido con lo trabajado hasta ahora:
+  - **aprendiz de la ganzúa** (novato): icono ganzúa.
+  - **maestro de la fuga** (avanzada): icono bomba de humo.
+
+**Android**
+- En el perfil hay un botón nuevo, **«Les meves insígnies»**, que abre `InsigniesActivity` con el id del usuario.
+- La pantalla pide las insignias a la API con Retrofit y las muestra en una lista con la imagen (Glide) y el nombre.
+- Mientras carga sale una barra de progreso, y si no hay conexión sale un mensaje de error.
+
+
+### Qué funciona
+- La ruta devuelve las insignias correctas para cada usuario (probado en Swagger con los ids 1 y 2).
+- La app muestra las insignias del usuario que ha iniciado sesión, con imagen y nombre.
+- Si el servidor está apagado, la app muestra el error en vez de cerrarse.
+
+
+### Qué queda pendiente
+- Las insignias son fijas: no se guardan en la base de datos ni se consiguen jugando.
+- Solo se pueden ver en Android, no en la web.
+
+
+### Evidencias
+Capturas en la carpeta `minim2_LolaBadia_evidencias/`:
+- `01-swagger-id1.png` y `02-swagger-id2.png`: la ruta en Swagger con dos usuarios.
+- `03-consola.png`: la consola del servidor con las peticiones.
+- `04-perfil.png`: el perfil con el botón nuevo.
+- `05-insignias.png`: la lista de insignias en la app.
+- `06-consola-app.png`: la petición que hace la app, vista en la consola.
+- `07-error.png`: el mensaje de error con el servidor apagado.
