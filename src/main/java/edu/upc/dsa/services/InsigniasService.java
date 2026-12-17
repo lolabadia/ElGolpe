@@ -11,9 +11,11 @@ import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
+import javax.ws.rs.core.Context;
 import javax.ws.rs.core.GenericEntity;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.UriInfo;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,8 +40,12 @@ public class InsigniasService {
     @ApiResponses(value = {
             @ApiResponse(code = 200, message = "Lista de insignias", response = Insignia.class, responseContainer = "List")
     })
-    public Response getInsignias(@PathParam("id") int id) {
+    public Response getInsignias(@PathParam("id") int id, @Context UriInfo uriInfo) {
         logger.info("GET /user/" + id + "/badges");
+
+        // iconos de los objetos de la tienda (public/img/objetos/), servidos por este mismo servidor
+        String ganzua = uriInfo.getBaseUri().resolve("/img/objetos/1.png").toString();
+        String bombaHumo = uriInfo.getBaseUri().resolve("/img/objetos/2.png").toString();
 
         List<Insignia> insignias = new ArrayList<>();
         if (id % 2 == 1) {
@@ -47,8 +53,8 @@ public class InsigniasService {
             insignias.add(new Insignia("ladron de guante blanco", ICONO + "Glove"));
             insignias.add(new Insignia("sombra silenciosa", ICONO + "Moon"));
         } else {
-            insignias.add(new Insignia("becario enfurismado", KERMIT));
-            insignias.add(new Insignia("el bachiller", ICONO + "Book"));
+            insignias.add(new Insignia("aprendiz de la ganzua", ganzua));   // novato
+            insignias.add(new Insignia("maestro de la fuga", bombaHumo));   // avanzada
         }
 
         logger.info("insignias del usuario " + id + ": " + insignias);
