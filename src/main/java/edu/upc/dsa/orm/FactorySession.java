@@ -4,14 +4,8 @@ import edu.upc.dsa.util.Conexion;
 
 import java.sql.SQLException;
 
-/**
- * Fabrica de sesiones. Usa Conexion, asi que lee conf/db.properties
- * (o src/test/resources/db.properties en los tests, que apunta a elgolpe_test).
- */
+/** Abre las sesiones con la base de datos. */
 public class FactorySession {
-
-    private FactorySession() {
-    }
 
     public static Session abrir() {
         try {

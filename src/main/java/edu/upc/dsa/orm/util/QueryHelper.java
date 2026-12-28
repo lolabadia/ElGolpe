@@ -6,14 +6,8 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Construye las sentencias SQL de una clase. Solo genera texto (con ? para los valores),
- * no toca la base de datos: por eso se puede probar sin MariaDB.
- */
+/** Construye el texto de las sentencias SQL de una clase, con ? en los valores. */
 public class QueryHelper {
-
-    private QueryHelper() {
-    }
 
     /** INSERT INTO usuario (nombre, email) VALUES (?, ?). Con conId=false se salta el id (lo pone la BD). */
     public static String insert(Class<?> clase, boolean conId) {
@@ -22,13 +16,10 @@ public class QueryHelper {
             if (!conId && f.getName().equals(ObjectHelper.CAMPO_ID)) continue;
             columnas.add(f.getName());
         }
-        StringBuilder interrogantes = new StringBuilder();
-        for (int i = 0; i < columnas.size(); i++) {
-            if (i > 0) interrogantes.append(", ");
-            interrogantes.append("?");
-        }
+        List<String> interrogantes = new ArrayList<>();
+        for (String c : columnas) interrogantes.add("?");
         return "INSERT INTO " + ObjectHelper.tabla(clase) + " (" + String.join(", ", columnas) + ") VALUES ("
-                + interrogantes + ")";
+                + String.join(", ", interrogantes) + ")";
     }
 
     /** SELECT * FROM usuario WHERE id = ? */
@@ -39,10 +30,9 @@ public class QueryHelper {
 
     /** SELECT * FROM usuario [WHERE a = ? AND b = ?] [ORDER BY id] */
     public static String select(Class<?> clase, List<String> columnasFiltro) {
-        StringBuilder sb = new StringBuilder("SELECT * FROM " + ObjectHelper.tabla(clase));
-        sb.append(where(columnasFiltro));
-        if (ObjectHelper.campoId(clase) != null) sb.append(" ORDER BY ").append(ObjectHelper.CAMPO_ID);
-        return sb.toString();
+        String sql = "SELECT * FROM " + ObjectHelper.tabla(clase) + where(columnasFiltro);
+        if (ObjectHelper.campoId(clase) != null) sql += " ORDER BY " + ObjectHelper.CAMPO_ID;
+        return sql;
     }
 
     /** UPDATE usuario SET nombre = ?, email = ? WHERE id = ? */

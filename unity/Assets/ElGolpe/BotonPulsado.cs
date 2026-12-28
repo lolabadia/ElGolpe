@@ -1,12 +1,18 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-// Boton de la pantalla que se puede mantener pulsado (flechas y saltar en el movil)
-public class BotonPulsado : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+// Los botones normales de Unity solo avisan al soltar, este sabe si se mantiene pulsado
+public class BotonPulsado : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
-    public bool Pulsado { get; private set; }
+    public bool Pulsado = false;
 
-    public void OnPointerDown(PointerEventData datos) { Pulsado = true; }
-    public void OnPointerUp(PointerEventData datos) { Pulsado = false; }
-    public void OnPointerExit(PointerEventData datos) { Pulsado = false; }
+    public void OnPointerDown(PointerEventData datos)
+    {
+        Pulsado = true;
+    }
+
+    public void OnPointerUp(PointerEventData datos)
+    {
+        Pulsado = false;
+    }
 }

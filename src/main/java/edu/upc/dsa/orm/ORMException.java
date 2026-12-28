@@ -1,9 +1,6 @@
 package edu.upc.dsa.orm;
 
-/**
- * Error de la capa ORM (SQL mal formado, campo que no existe, base de datos caida...).
- * Es RuntimeException para no obligar a los managers a declararla en cada metodo.
- */
+/** Error del ORM (SQL mal hecho, campo que no existe, base de datos caida...). */
 public class ORMException extends RuntimeException {
 
     public ORMException(String mensaje) {

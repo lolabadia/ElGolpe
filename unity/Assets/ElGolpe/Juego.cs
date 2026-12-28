@@ -3,153 +3,100 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// La partida: pone el mapa y los personajes, y mira si robas, ganas o te pillan.
 public class Juego : MonoBehaviour
 {
     [Header("Mapa")]
-    [SerializeField] private Transform suelo;
-    [SerializeField] private GameObject pared;
-    [SerializeField] private GameObject caja;
-    [SerializeField] private GameObject salida;
-    [SerializeField] private GameObject obraPrefab;
+    public Transform suelo;
+    public GameObject pared;
+    public GameObject caja;
+    public GameObject salida;
+    public GameObject obraPrefab;
 
     [Header("Personajes")]
-    [SerializeField] private Jugador jugadorPrefab;
-    [SerializeField] private Vigilante guardiaPrefab;
-    [SerializeField] private Vigilante camaraPrefab;
+    public Jugador jugadorPrefab;
+    public Vigilante guardiaPrefab;
+    public Vigilante camaraPrefab;
 
     [Header("Interfaz")]
-    [SerializeField] private Transform camara;
-    [SerializeField] private Text objetivo;
-    [SerializeField] private GameObject hudPartida;
-    [SerializeField] private Image barraSospecha;
-    [SerializeField] private BotonPulsado arriba;
-    [SerializeField] private BotonPulsado abajo;
-    [SerializeField] private BotonPulsado izquierda;
-    [SerializeField] private BotonPulsado derecha;
-    [SerializeField] private BotonPulsado saltar;
-    [SerializeField] private GameObject menu;
-    [SerializeField] private Dropdown desplegable;
-    [SerializeField] private GameObject botonMenu; // sale en la pausa y al acabar
+    public Transform camara;
+    public Text objetivo;
+    public GameObject hudPartida;
+    public Image barraSospecha;
+    public BotonPulsado arriba;
+    public BotonPulsado abajo;
+    public BotonPulsado izquierda;
+    public BotonPulsado derecha;
+    public BotonPulsado saltar;
+    public GameObject menu;
+    public Dropdown desplegable;
+    public GameObject botonMenu;
 
     TextAsset[] mapas;
-    bool jugando;
     Jugador jugador;
     GameObject obra;
-    Vector3 posSalida;
-    float sospecha; // 0 = nadie te ha visto, 1 = te han pillado
-    readonly List<Vigilante> vigilantes = new List<Vigilante>();
+    List<Vigilante> vigilantes = new List<Vigilante>();
+    bool jugando = false;
+    bool robada = false;
+    float sospecha = 0; // de 0 a 1, si llega a 1 te han pillado
 
-    // Al empezar se ve el menu; en el desplegable salen los archivos de la carpeta Resources/Mapas
     void Start()
     {
         mapas = Resources.LoadAll<TextAsset>("Mapas");
+        List<string> nombres = new List<string>();
+        foreach (TextAsset mapa in mapas) nombres.Add(mapa.name);
         desplegable.ClearOptions();
-        foreach (TextAsset archivo in mapas) desplegable.options.Add(new Dropdown.OptionData(archivo.name));
-        desplegable.RefreshShownValue();
+        desplegable.AddOptions(nombres);
     }
 
-    // Lo llama el boton Jugar
+    // Boton Jugar
     public void Jugar()
     {
         Mapa mapa = new Mapa(mapas[desplegable.value].text);
-        string fallo = mapa.Fallo();
-        if (fallo != null)
+        if (mapa.Error() != null)
         {
-            Debug.LogError("El mapa no vale: " + fallo);
+            Debug.LogError(mapa.Error());
             return;
         }
 
-        menu.SetActive(false);
         mapa.Construir(suelo, pared, caja);
-        PonerPersonajes(mapa);
+        Instantiate(salida, Mapa.Posicion(mapa.Buscar("S")[0]), Quaternion.identity);
+        obra = Instantiate(obraPrefab, Mapa.Posicion(mapa.Buscar("O")[0]), Quaternion.identity);
+        jugador = Instantiate(jugadorPrefab, Mapa.Posicion(mapa.Buscar("E")[0]), Quaternion.identity);
+        jugador.juego = this;
+        foreach (string nombre in mapa.Vigilantes()) PonerVigilante(nombre, mapa.Ruta(nombre));
 
-        objetivo.text = "Roba la obra";
+        menu.SetActive(false);
         hudPartida.SetActive(true);
+        objetivo.text = "Roba la obra";
         jugando = true;
     }
 
-    void PonerPersonajes(Mapa mapa)
+    void PonerVigilante(string nombre, List<Vector2Int> casillas)
     {
-        posSalida = Mapa.Posicion(mapa.Buscar("S")[0]);
-        Instantiate(salida, posSalida, Quaternion.identity);
-        obra = Instantiate(obraPrefab, Mapa.Posicion(mapa.Buscar("O")[0]), Quaternion.identity);
-        jugador = Instantiate(jugadorPrefab, Mapa.Posicion(mapa.Buscar("E")[0]), Quaternion.identity);
-        foreach (string nombre in mapa.Vigilantes()) PonerVigilante(nombre, mapa.Ruta(nombre));
-    }
+        Vigilante prefab = guardiaPrefab;
+        if (nombre.StartsWith("C")) prefab = camaraPrefab;
 
-    // El guardia recorre todas sus casillas. La camara se queda en la primera y va mirando a las demas
-    void PonerVigilante(string nombre, List<Vector2Int> ruta)
-    {
-        bool esCamara = nombre[0] == 'C';
-        Vigilante v = Instantiate(esCamara ? camaraPrefab : guardiaPrefab, Mapa.Posicion(ruta[0]), Quaternion.identity);
-        v.EnCirculo = !esCamara && Mapa.AlLado(ruta[0], ruta[ruta.Count - 1]); // acaba al lado de donde empieza
-        if (esCamara) ruta.RemoveAt(0);
-        foreach (Vector2Int casilla in ruta) v.Ruta.Add(Mapa.Posicion(casilla));
-        vigilantes.Add(v);
+        Vigilante vigilante = Instantiate(prefab, Mapa.Posicion(casillas[0]), Quaternion.identity);
+        foreach (Vector2Int casilla in casillas) vigilante.ruta.Add(Mapa.Posicion(casilla));
+        vigilantes.Add(vigilante);
     }
 
     void Update()
     {
         if (!jugando) return;
+
         if (Input.GetKeyDown(KeyCode.Escape)) Pausar(!botonMenu.activeSelf);
         if (botonMenu.activeSelf) return;
+
         LeerBotones();
-
-        // Robar pasando por encima, y ganar al llegar a la salida con la obra
-        if (obra.activeSelf && Cerca(obra.transform.position))
-        {
-            obra.SetActive(false);
-            objetivo.text = "Escapa por la salida";
-        }
-        if (!obra.activeSelf && Cerca(posSalida)) Terminar();
-
-        // La sospecha sube mientras te ven y baja poco a poco cuando no
-        bool visto = false;
-        foreach (Vigilante v in vigilantes)
-            if (v.Ve(jugador.transform.position)) visto = true;
-        sospecha = Mathf.Clamp01(sospecha + (visto ? 1.2f : -0.4f) * Time.deltaTime);
-        if (sospecha >= 1) Terminar();
-        barraSospecha.rectTransform.localScale = new Vector3(sospecha, 1, 1);
+        ActualizarSospecha();
     }
 
-    // La camara sigue al jugador
     void LateUpdate()
     {
-        if (!jugando) return;
-        camara.position = jugador.transform.position - camara.forward * 11;
+        if (jugando) camara.position = jugador.transform.position - camara.forward * 11;
     }
 
-    bool Cerca(Vector3 punto)
-    {
-        Vector3 distancia = jugador.transform.position - punto;
-        distancia.y = 0;
-        return distancia.magnitude < 0.7f;
-    }
-
-    // Para el juego y saca el boton de volver al menu, o lo contrario
-    void Pausar(bool pausa)
-    {
-        Time.timeScale = pausa ? 0 : 1;
-        jugador.enabled = !pausa;
-        botonMenu.SetActive(pausa);
-    }
-
-    // Al ganar o si te pillan se queda parado, y Esc ya no lo quita
-    void Terminar()
-    {
-        jugando = false;
-        Pausar(true);
-    }
-
-    // Lo llama el boton. Recarga la escena, que empieza en el menu
-    public void VolverAlMenu()
-    {
-        Time.timeScale = 1;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
-
-    // Flechas y boton de saltar de la pantalla
     void LeerBotones()
     {
         Vector2 direccion = Vector2.zero;
@@ -159,5 +106,56 @@ public class Juego : MonoBehaviour
         if (izquierda.Pulsado) direccion.x -= 1;
         jugador.botones = direccion;
         jugador.botonSaltar = saltar.Pulsado;
+    }
+
+    void ActualizarSospecha()
+    {
+        bool visto = false;
+        foreach (Vigilante vigilante in vigilantes)
+        {
+            if (vigilante.VeA(jugador.transform.position)) visto = true;
+        }
+
+        if (visto) sospecha += 1.2f * Time.deltaTime;
+        else sospecha -= 0.4f * Time.deltaTime;
+        sospecha = Mathf.Clamp01(sospecha);
+
+        barraSospecha.rectTransform.localScale = new Vector3(sospecha, 1, 1);
+        if (sospecha == 1) Terminar();
+    }
+
+    // Lo llama el jugador al tocar la obra
+    public void Robar()
+    {
+        robada = true;
+        obra.SetActive(false);
+        objetivo.text = "Escapa por la salida";
+    }
+
+    // Lo llama el jugador al tocar la salida
+    public void Salir()
+    {
+        if (robada) Terminar();
+    }
+
+    void Terminar()
+    {
+        jugando = false;
+        Pausar(true);
+    }
+
+    void Pausar(bool pausa)
+    {
+        if (pausa) Time.timeScale = 0;
+        else Time.timeScale = 1;
+        jugador.enabled = !pausa;
+        botonMenu.SetActive(pausa);
+    }
+
+    // Boton Volver al menu
+    public void VolverAlMenu()
+    {
+        Time.timeScale = 1;
+        SceneManager.LoadScene("Juego");
     }
 }

@@ -11,20 +11,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Todo lo que el ORM necesita saber de una clase del modelo, sacado por reflexion.
- *
- * Reglas (convencion en vez de configuracion):
- *  - tabla  = nombre de la clase en minusculas con guion bajo (EntradaInventario -> entrada_inventario)
- *  - columna = nombre del atributo (usuarioId -> usuarioId)
- *  - clave primaria = el atributo "id" (autoincremental). Si la clase no tiene "id", no se puede
- *    obtener/actualizar/borrar por id, pero si guardar y buscar.
+ * Saca por reflexion los datos de una clase del modelo.
+ * La tabla se llama como la clase (EntradaInventario -> entrada_inventario), las columnas como los
+ * atributos y la clave primaria es el atributo "id".
  */
 public class ObjectHelper {
 
     public static final String CAMPO_ID = "id";
-
-    private ObjectHelper() {
-    }
 
     /** Nombre de la tabla de una clase. */
     public static String tabla(Class<?> clase) {
@@ -50,13 +43,6 @@ public class ObjectHelper {
         return lista;
     }
 
-    /** Nombres de las columnas, en el orden de los atributos. */
-    public static List<String> nombres(List<Field> campos) {
-        List<String> nombres = new ArrayList<>();
-        for (Field f : campos) nombres.add(f.getName());
-        return nombres;
-    }
-
     /** El atributo "id" o null si la clase no lo tiene. */
     public static Field campoId(Class<?> clase) {
         for (Field f : campos(clase)) {
@@ -65,7 +51,7 @@ public class ObjectHelper {
         return null;
     }
 
-    /** El atributo con ese nombre. Si no existe falla: asi un nombre de columna nunca viene "de fuera". */
+    /** El atributo con ese nombre. Si no existe lanza una excepcion. */
     public static Field campo(Class<?> clase, String nombre) {
         for (Field f : campos(clase)) {
             if (f.getName().equals(nombre)) return f;

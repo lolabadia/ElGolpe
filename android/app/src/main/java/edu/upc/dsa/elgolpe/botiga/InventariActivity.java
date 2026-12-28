@@ -2,10 +2,12 @@ package edu.upc.dsa.elgolpe.botiga;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.NumberPicker;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -100,12 +102,22 @@ public class InventariActivity extends AppCompatActivity {
     }
 
     private void demanarQuantitat(InventarioItem item) {
-        QuantitatDialog.mostrar(this,
-                getString(R.string.inventari_retornar_titol, item.getNombre()),
-                getString(R.string.inventari_retornar),
-                item.getCantidad(),
-                q -> getString(R.string.inventari_retornar_resum, q, item.getCantidad()),
-                q -> retornar(item, q));
+        View vista = getLayoutInflater().inflate(R.layout.dialog_quantitat, null);
+        NumberPicker picker = vista.findViewById(R.id.pickerQuantitat);
+        TextView tvResum = vista.findViewById(R.id.tvResum);
+        picker.setMinValue(1);
+        picker.setMaxValue(item.getCantidad());
+        picker.setWrapSelectorWheel(false);
+        tvResum.setText(getString(R.string.inventari_retornar_resum, 1, item.getCantidad()));
+        picker.setOnValueChangedListener((p, abans, ara) ->
+                tvResum.setText(getString(R.string.inventari_retornar_resum, ara, item.getCantidad())));
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.inventari_retornar_titol, item.getNombre()))
+                .setView(vista)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.inventari_retornar, (d, w) -> retornar(item, picker.getValue()))
+                .show();
     }
 
     private void retornar(InventarioItem item, int quantitat) {
@@ -131,7 +143,6 @@ public class InventariActivity extends AppCompatActivity {
                         } else if (response.code() == 400) {
                             avisar(getString(R.string.error_quantitat));
                         } else if (response.code() == 404) {
-                            // També surt 404 si el servidor encara no té la ruta de devolucions
                             avisar(getString(R.string.error_retorn_404));
                         } else {
                             avisar(getString(R.string.error_servidor, response.code()));

@@ -1,33 +1,51 @@
 using UnityEngine;
 
-// La ladrona: se mueve con WASD, las flechas o los botones de la pantalla, y salta con Espacio.
 public class Jugador : MonoBehaviour
 {
-    [SerializeField] private float velocidad = 3f;
-    [SerializeField] private float fuerzaSalto = 6f;
-    [SerializeField] private float gravedad = 20f;
-    [HideInInspector] public Vector2 botones; // lo que se pulsa en la pantalla
+    public float velocidad = 3f;
+    public float fuerzaSalto = 6f;
+    public float gravedad = 20f;
+
+    [HideInInspector] public Juego juego;
+    [HideInInspector] public Vector2 botones; // flechas de la pantalla
     [HideInInspector] public bool botonSaltar;
 
-    CharacterController cuerpo;
-    float caida;
+    CharacterController controller;
+    float velocidadY;
 
     void Start()
     {
-        cuerpo = GetComponent<CharacterController>();
+        controller = GetComponent<CharacterController>();
     }
 
     void Update()
     {
-        // Arriba es hacia donde mira la camara
-        float x = Input.GetAxisRaw("Horizontal") + botones.x, z = Input.GetAxisRaw("Vertical") + botones.y;
-        Vector3 direccion = Quaternion.Euler(0, Camera.main.transform.eulerAngles.y, 0) * new Vector3(x, 0, z).normalized;
+        float x = Input.GetAxisRaw("Horizontal") + botones.x;
+        float z = Input.GetAxisRaw("Vertical") + botones.y;
+
+        // Girado segun la camara, para que arriba sea arriba en la pantalla
+        Vector3 direccion = new Vector3(x, 0, z).normalized;
+        direccion = Quaternion.Euler(0, Camera.main.transform.eulerAngles.y, 0) * direccion;
         if (direccion != Vector3.zero) transform.forward = direccion;
 
-        if (!cuerpo.isGrounded) caida -= gravedad * Time.deltaTime;
-        else if (Input.GetKey(KeyCode.Space) || botonSaltar) caida = fuerzaSalto;
-        else caida = -1; // un poco hacia abajo, para seguir tocando el suelo
+        if (controller.isGrounded)
+        {
+            velocidadY = -1;
+            if (Input.GetKey(KeyCode.Space) || botonSaltar) velocidadY = fuerzaSalto;
+        }
+        else
+        {
+            velocidadY -= gravedad * Time.deltaTime;
+        }
 
-        cuerpo.Move((direccion * velocidad + Vector3.up * caida) * Time.deltaTime);
+        Vector3 movimiento = direccion * velocidad;
+        movimiento.y = velocidadY;
+        controller.Move(movimiento * Time.deltaTime);
+    }
+
+    void OnTriggerEnter(Collider otro)
+    {
+        if (otro.CompareTag("Obra")) juego.Robar();
+        if (otro.CompareTag("Salida")) juego.Salir();
     }
 }

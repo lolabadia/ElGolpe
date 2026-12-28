@@ -1,28 +1,30 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Guardia (camina por su ruta) o camara (quieta, gira hacia sus casillas). Los dos ven hasta la primera pared o caja.
+// Sirve para los guardias y para las camaras
 public class Vigilante : MonoBehaviour
 {
-    [SerializeField] private bool esCamara;
-    [SerializeField] private float velocidad = 1.5f;
-    [SerializeField] private float giro = 20f; // grados por segundo que gira la camara
-    [SerializeField] private float alcance = 100f;
-    [SerializeField] private float angulo = 60f;
-    [SerializeField] private Color colorCono = Color.yellow;
-    [SerializeField] private MeshFilter cono;
-    [SerializeField] private LayerMask obstaculos;
+    public bool esCamara;
+    public float velocidad = 1.5f;
+    public float giro = 20f; // grados por segundo, solo la camara
+    public float alcance = 100f;
+    public float angulo = 60f;
+    public Color colorCono = Color.yellow;
+    public MeshFilter cono;
+    public LayerMask obstaculos;
 
-    public readonly List<Vector3> Ruta = new List<Vector3>();
-    [HideInInspector] public bool EnCirculo;
+    [HideInInspector] public List<Vector3> ruta = new List<Vector3>();
 
-    int destino;
-    int sentido = 1; // 1 = avanza por la ruta, -1 = vuelve hacia atras
+    int destino = 0;
+    bool enCirculo = false;
 
     void Start()
     {
         cono.mesh = new Mesh();
         cono.GetComponent<Renderer>().material.color = new Color(colorCono.r, colorCono.g, colorCono.b, 0.35f);
+
+        if (esCamara) ruta.RemoveAt(0); // en la primera casilla esta la camara, mira a las demas
+        else enCirculo = Vector3.Distance(ruta[0], ruta[ruta.Count - 1]) < 0.6f; // acaba al lado de donde empieza
     }
 
     void Update()
@@ -34,62 +36,68 @@ public class Vigilante : MonoBehaviour
 
     void Caminar()
     {
-        Vector3 falta = Ruta[destino] - transform.position;
+        Vector3 falta = ruta[destino] - transform.position;
         if (falta != Vector3.zero) transform.forward = falta;
-        transform.position = Vector3.MoveTowards(transform.position, Ruta[destino], velocidad * Time.deltaTime);
-        if (transform.position == Ruta[destino]) SiguienteCasilla();
+        transform.position = Vector3.MoveTowards(transform.position, ruta[destino], velocidad * Time.deltaTime);
+        if (transform.position == ruta[destino]) SiguienteCasilla();
     }
 
     void Girar()
     {
-        Quaternion hacia = Quaternion.LookRotation(Ruta[destino] - transform.position);
-        transform.rotation = Quaternion.RotateTowards(transform.rotation, hacia, giro * Time.deltaTime);
-        if (Quaternion.Angle(transform.rotation, hacia) < 1) SiguienteCasilla();
+        Quaternion mirar = Quaternion.LookRotation(ruta[destino] - transform.position);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, mirar, giro * Time.deltaTime);
+        if (Quaternion.Angle(transform.rotation, mirar) < 1) SiguienteCasilla();
     }
 
-    // En circulo da vueltas; si no, al llegar al final vuelve por donde ha venido
     void SiguienteCasilla()
     {
-        if (Ruta.Count == 1) return;
-        if (EnCirculo)
+        destino++;
+        if (destino == ruta.Count)
         {
-            destino = (destino + 1) % Ruta.Count;
-            return;
+            destino = 0;
+            if (!enCirculo) ruta.Reverse(); // vuelve por donde ha venido
         }
-        if (destino == 0) sentido = 1;
-        if (destino == Ruta.Count - 1) sentido = -1;
-        destino += sentido;
     }
 
-    // Ve un punto si esta dentro de su angulo y no hay una pared o una caja en medio
-    public bool Ve(Vector3 punto)
+    // Distancia hasta la primera pared o caja
+    float DistanciaPared(Vector3 direccion)
     {
-        Vector3 hacia = punto - transform.position;
-        hacia.y = 0;
-        return Vector3.Angle(transform.forward, hacia) < angulo / 2 && hacia.magnitude < DistanciaLibre(hacia);
-    }
-
-    // Lo que hay hasta la primera pared o caja en esa direccion
-    float DistanciaLibre(Vector3 direccion)
-    {
+        RaycastHit choque;
         Vector3 ojos = transform.position + Vector3.up * 0.6f;
-        return Physics.Raycast(ojos, direccion, out RaycastHit golpe, alcance, obstaculos) ? golpe.distance : alcance;
+        if (Physics.Raycast(ojos, direccion, out choque, alcance, obstaculos)) return choque.distance;
+        return alcance;
     }
 
-    // Un abanico de triangulos, cada uno hasta donde llega la vista
+    public bool VeA(Vector3 jugador)
+    {
+        Vector3 direccion = jugador - transform.position;
+        direccion.y = 0;
+        if (Vector3.Angle(transform.forward, direccion) > angulo / 2) return false;
+        return direccion.magnitude < DistanciaPared(direccion);
+    }
+
+    // Lanza rayos en abanico y une los puntos donde chocan con triangulos
     void DibujarCono()
     {
-        const int trozos = 60;
-        Vector3[] puntos = new Vector3[trozos + 2]; // el 0 es el propio vigilante
-        int[] triangulos = new int[trozos * 3];
-        for (int i = 0; i <= trozos; i++)
+        int rayos = 60;
+        Vector3[] puntos = new Vector3[rayos + 2];
+        int[] triangulos = new int[rayos * 3];
+
+        puntos[0] = Vector3.zero;
+        for (int i = 0; i <= rayos; i++)
         {
-            Vector3 direccion = Quaternion.Euler(0, -angulo / 2 + angulo * i / trozos, 0) * Vector3.forward;
-            puntos[i + 1] = direccion * DistanciaLibre(transform.rotation * direccion);
-            if (i == trozos) break;
+            float grados = -angulo / 2 + angulo * i / rayos;
+            Vector3 direccion = Quaternion.Euler(0, grados, 0) * Vector3.forward;
+            puntos[i + 1] = direccion * DistanciaPared(transform.rotation * direccion);
+        }
+
+        for (int i = 0; i < rayos; i++)
+        {
+            triangulos[i * 3] = 0;
             triangulos[i * 3 + 1] = i + 1;
             triangulos[i * 3 + 2] = i + 2;
         }
+
         cono.mesh.vertices = puntos;
         cono.mesh.triangles = triangulos;
     }

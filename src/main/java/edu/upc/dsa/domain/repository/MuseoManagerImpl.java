@@ -7,13 +7,11 @@ import edu.upc.dsa.orm.FactorySession;
 import edu.upc.dsa.orm.Session;
 import org.apache.log4j.Logger;
 
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-/**
- * Museos y sus vigilantes. Solo lectura: los datos vienen de esquema.sql.
- * Usa la capa ORM, igual que UsuarioManagerImpl.
- */
+/** Museos y sus vigilantes. Los datos vienen de esquema.sql. */
 public class MuseoManagerImpl implements MuseoManager {
     final static Logger logger = Logger.getLogger(MuseoManagerImpl.class);
     private static MuseoManager instance;
@@ -54,8 +52,9 @@ public class MuseoManagerImpl implements MuseoManager {
                 logger.error("no existe el museo " + museoId);
                 throw new MuseoNoEncontrado();
             }
-            List<Vigilante> vigilantes = session.buscar(Vigilante.class,
-                    Collections.<String, Object>singletonMap("museoId", museoId));
+            Map<String, Object> filtros = new HashMap<>();
+            filtros.put("museoId", museoId);
+            List<Vigilante> vigilantes = session.buscar(Vigilante.class, filtros);
             logger.info("getVigilantes retorna " + vigilantes.size() + " vigilantes");
             return vigilantes;
         }

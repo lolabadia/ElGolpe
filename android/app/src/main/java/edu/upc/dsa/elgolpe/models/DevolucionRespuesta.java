@@ -1,6 +1,6 @@
 package edu.upc.dsa.elgolpe.models;
 
-/** Resposta 201 de POST /usuarios/{id}/devoluciones (format proposat, vegeu el README). */
+/** Resposta 201 de POST /usuarios/{id}/devoluciones. */
 public class DevolucionRespuesta {
     private int objetoId;
     private int cantidad;
