@@ -2,6 +2,7 @@ package edu.upc.dsa.elgolpe.botiga;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.NumberPicker;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
@@ -30,7 +31,6 @@ import retrofit2.Response;
  */
 public class BotigaActivity extends AppCompatActivity {
 
-    /** Màxim d'unitats que es poden comprar d'un cop, per no fer la roda infinita. */
     private static final int MAX_PER_COMPRA = 10;
 
     private SessionManager sessio;
@@ -95,21 +95,35 @@ public class BotigaActivity extends AppCompatActivity {
         });
     }
 
-    /** En tocar "Comprar": si no arriba ni per a una unitat avisa; si no, demana la quantitat. */
     private void demanarQuantitat(Objeto o) {
         int monedes = sessio.getMonedas();
         if (o.getPrecio() > monedes) {
             mostrarSenseMonedes(o.getPrecio(), monedes);
             return;
         }
-        int maxim = o.getPrecio() > 0 ? Math.min(MAX_PER_COMPRA, monedes / o.getPrecio()) : MAX_PER_COMPRA;
+        int maxim = MAX_PER_COMPRA;
+        if (o.getPrecio() > 0 && monedes / o.getPrecio() < maxim) maxim = monedes / o.getPrecio();
 
-        QuantitatDialog.mostrar(this,
-                getString(R.string.botiga_comprar_titol, o.getNombre()),
-                getString(R.string.botiga_comprar),
-                maxim,
-                q -> getString(R.string.botiga_total, q * o.getPrecio(), monedes - q * o.getPrecio()),
-                q -> comprar(o, q));
+        View vista = getLayoutInflater().inflate(R.layout.dialog_quantitat, null);
+        NumberPicker picker = vista.findViewById(R.id.pickerQuantitat);
+        TextView tvResum = vista.findViewById(R.id.tvResum);
+        picker.setMinValue(1);
+        picker.setMaxValue(maxim);
+        picker.setWrapSelectorWheel(false);
+        mostrarTotal(tvResum, o, 1);
+        picker.setOnValueChangedListener((p, abans, ara) -> mostrarTotal(tvResum, o, ara));
+
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.botiga_comprar_titol, o.getNombre()))
+                .setView(vista)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.botiga_comprar, (d, w) -> comprar(o, picker.getValue()))
+                .show();
+    }
+
+    private void mostrarTotal(TextView tv, Objeto o, int quantitat) {
+        int total = quantitat * o.getPrecio();
+        tv.setText(getString(R.string.botiga_total, total, sessio.getMonedas() - total));
     }
 
     private void comprar(Objeto o, int quantitat) {

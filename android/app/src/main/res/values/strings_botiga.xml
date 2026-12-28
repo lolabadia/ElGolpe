@@ -30,5 +30,5 @@
     <string name="error_objecte_no_existeix">Aquest objecte ja no existeix</string>
     <string name="error_usuari_no_existeix">No s\'ha trobat l\'usuari. Torna a iniciar sessió.</string>
     <string name="error_no_tens_prou">No tens tantes unitats d\'aquest objecte</string>
-    <string name="error_retorn_404">No s\'ha pogut retornar: el servidor no troba l\'objecte o encara no té la ruta de devolucions</string>
+    <string name="error_retorn_404">No s\'ha pogut retornar: el servidor no troba l\'objecte</string>
 </resources>
