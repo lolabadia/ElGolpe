@@ -1,0 +1,20 @@
+# Carpetas que Unity vuelve a crear solo
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/obj/
+/Build/
+/Builds/
+
+# Archivos del editor de codigo
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.slnx
+
+# Juego compilado
+*.apk
+*.aab
