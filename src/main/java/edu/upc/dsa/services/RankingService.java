@@ -2,6 +2,9 @@ package edu.upc.dsa.services;
 
 import edu.upc.dsa.domain.repository.PartidaManager;
 import edu.upc.dsa.domain.repository.PartidaManagerImpl;
+import edu.upc.dsa.domain.repository.UsuarioManager;
+import edu.upc.dsa.domain.repository.UsuarioManagerImpl;
+import edu.upc.dsa.dto.RankingMonedasTO;
 import edu.upc.dsa.dto.RankingTO;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -23,9 +26,11 @@ import java.util.List;
 public class RankingService {
 
     private PartidaManager pm;
+    private UsuarioManager um;
 
     public RankingService() {
         this.pm = PartidaManagerImpl.getInstance();
+        this.um = UsuarioManagerImpl.getInstance();
     }
 
     @GET
@@ -41,6 +46,23 @@ public class RankingService {
         }
         List<RankingTO> ranking = pm.getRanking(limite);
         GenericEntity<List<RankingTO>> entity = new GenericEntity<List<RankingTO>>(ranking) {};
+        return Response.status(200).entity(entity).build();
+    }
+
+    @GET
+    @Path("/monedas")
+    @Produces(MediaType.APPLICATION_JSON)
+    @ApiOperation(value = "Ranking por monedas")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "Ranking", response = RankingMonedasTO.class, responseContainer = "List"),
+            @ApiResponse(code = 400, message = "El limite tiene que estar entre 1 y 50")
+    })
+    public Response getRankingMonedas(@QueryParam("limite") @DefaultValue("10") int limite) {
+        if (limite < 1 || limite > 50) {
+            return Response.status(400).build();
+        }
+        List<RankingMonedasTO> ranking = um.getRankingMonedas(limite);
+        GenericEntity<List<RankingMonedasTO>> entity = new GenericEntity<List<RankingMonedasTO>>(ranking) {};
         return Response.status(200).entity(entity).build();
     }
 }
