@@ -41,6 +41,11 @@ public static class Api
     {
         return JsonUtility.FromJson<ListaMuseos>("{\"lista\":" + json + "}").lista;
     }
+
+    public static ObjetoInventario[] LeerInventario(string json)
+    {
+        return JsonUtility.FromJson<ListaInventario>("{\"lista\":" + json + "}").lista;
+    }
 }
 
 // Lo que se envia y se recibe. Los nombres tienen que ser iguales que en el servidor
@@ -78,6 +83,20 @@ public class ListaMuseos
 }
 
 [Serializable]
+public class ObjetoInventario
+{
+    public int objetoId;
+    public string nombre;
+    public int cantidad;
+}
+
+[Serializable]
+public class ListaInventario
+{
+    public ObjetoInventario[] lista;
+}
+
+[Serializable]
 public class ObjetoUsado
 {
     public int objetoId;
@@ -90,7 +109,7 @@ public class Partida
     public int museoId;
     public bool exito;
     public int tiempoSegundos;
-    public ObjetoUsado[] objetosUsados = new ObjetoUsado[0]; // los objetos todavia no se usan en el juego
+    public ObjetoUsado[] objetosUsados = new ObjetoUsado[0]; // solo lo gastado en la partida
 }
 
 [Serializable]

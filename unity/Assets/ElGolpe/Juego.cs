@@ -49,6 +49,14 @@ public class Juego : MonoBehaviour
     float sospecha = 0; // de 0 a 1, si llega a 1 te han pillado
     static int reintento = -1; // museo del desplegable a jugar al recargar la escena, -1 si ninguno
 
+    // Objetos de la tienda (los ids son los del servidor)
+    const int Bomba = 2;      // vida extra
+    const int Zapatillas = 3; // mas velocidad
+    int bombas = 0;           // las que le quedan
+    int bombasUsadas = 0;
+    bool conZapatillas = false; // si tiene se gasta una al empezar
+    float invisibleHasta = 0;   // Time.time hasta el que los vigilantes no le ven
+
     void Start()
     {
         menu.SetActive(false);
@@ -104,15 +112,30 @@ public class Juego : MonoBehaviour
         });
     }
 
-    // Boton Jugar: pide al servidor el mapa del museo elegido
+    // Boton Jugar
     public void Jugar()
     {
-        int id = museos[desplegable.value].id;
-        StartCoroutine(Api.Peticion("GET", "museos/" + id, null, (codigo, texto) =>
+        StartCoroutine(PrepararPartida(museos[desplegable.value].id));
+    }
+
+    // Pide al servidor el inventario y despues el mapa del museo elegido
+    IEnumerator PrepararPartida(int id)
+    {
+        yield return Api.Peticion("GET", "usuarios/" + Api.usuario.id + "/inventario", null, (codigo, texto) =>
+        {
+            if (codigo != 200) return; // se juega sin objetos
+            foreach (ObjetoInventario o in Api.LeerInventario(texto))
+            {
+                if (o.objetoId == Bomba) bombas = o.cantidad;
+                if (o.objetoId == Zapatillas) conZapatillas = o.cantidad > 0;
+            }
+        });
+
+        yield return Api.Peticion("GET", "museos/" + id, null, (codigo, texto) =>
         {
             if (codigo == 200) Empezar(JsonUtility.FromJson<Museo>(texto));
             else Debug.LogError("No se ha podido cargar el museo " + id + " (codigo " + codigo + ")");
-        }));
+        });
     }
 
     void Empezar(Museo elegido)
@@ -130,6 +153,7 @@ public class Juego : MonoBehaviour
         obra = Instantiate(obraPrefab, Mapa.Posicion(mapa.Buscar("O")[0]), Quaternion.identity);
         jugador = Instantiate(jugadorPrefab, Mapa.Posicion(mapa.Buscar("E")[0]), Quaternion.identity);
         jugador.juego = this;
+        if (conZapatillas) jugador.velocidad *= 1.5f;
         foreach (string nombre in mapa.Vigilantes()) PonerVigilante(nombre, mapa.Ruta(nombre));
 
         menu.SetActive(false);
@@ -183,13 +207,29 @@ public class Juego : MonoBehaviour
         {
             if (vigilante.VeA(jugador.transform.position)) visto = true;
         }
+        if (Time.time < invisibleHasta) visto = false; // humo de la bomba
 
         if (visto) sospecha += 1.2f * Time.deltaTime;
         else sospecha -= 0.4f * Time.deltaTime;
         sospecha = Mathf.Clamp01(sospecha);
 
         barraSospecha.rectTransform.localScale = new Vector3(sospecha, 1, 1);
-        if (sospecha == 1) Terminar(false);
+        if (sospecha == 1)
+        {
+            if (bombas > 0) UsarBomba();
+            else Terminar(false);
+        }
+    }
+
+    // Vida extra: la sospecha vuelve a 0 y no le ven durante 3 segundos
+    void UsarBomba()
+    {
+        bombas--;
+        bombasUsadas++;
+        sospecha = 0;
+        invisibleHasta = Time.time + 3;
+        string falta = robada ? "Escapa por la salida" : "Roba " + museo.nombreObra;
+        objetivo.text = "¡Bomba de humo! (te quedan " + bombas + ") " + falta;
     }
 
     // Lo llama el jugador al tocar la obra
@@ -221,6 +261,12 @@ public class Juego : MonoBehaviour
     void GuardarPartida(bool exito, int segundos)
     {
         Partida partida = new Partida { museoId = museo.id, exito = exito, tiempoSegundos = segundos };
+
+        // solo lo gastado: el servidor no acepta cantidades de 0
+        List<ObjetoUsado> usados = new List<ObjetoUsado>();
+        if (bombasUsadas > 0) usados.Add(new ObjetoUsado { objetoId = Bomba, cantidad = bombasUsadas });
+        if (conZapatillas) usados.Add(new ObjetoUsado { objetoId = Zapatillas, cantidad = 1 });
+        partida.objetosUsados = usados.ToArray();
         StartCoroutine(Api.Peticion("POST", "usuarios/" + Api.usuario.id + "/partidas", partida, (codigo, texto) =>
         {
             if (codigo == 201)
