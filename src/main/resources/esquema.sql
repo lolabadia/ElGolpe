@@ -92,51 +92,61 @@ INSERT IGNORE INTO objeto (id, nombre, descripcion, precio, efecto) VALUES
     (2, 'Bomba de humo', 'Te da una vida extra', 120, 'VIDA_EXTRA'),
     (3, 'Zapatillas silenciosas', 'Te mueves mas rapido', 200, 'MAS_VELOCIDAD');
 
--- Museos (issue #9). El mapa son 'alto' filas de 'ancho' caracteres unidas con salto de linea:
---   # pared   . suelo   E entrada del jugador   O la obra que se roba
--- ON DUPLICATE KEY UPDATE: si el museo ya existe (con el mapa vacio de antes) se le pone el mapa.
+-- Museos (issue #9). Los mapas tienen el formato del juego de Unity (issue #58, ver unity/Assets/ElGolpe/Mapa.cs
+-- y src/main/java/edu/upc/dsa/util/Mapa.java): 'alto' filas de 'ancho' casillas separadas por espacios.
+--   # pared   . suelo   B caja   E entrada   S salida   O la obra que se roba
+--   G1,1 G1,2...  camino del guardia 1, en orden (va y vuelve)
+--   C1,1 es la camara 1 y C1,2 C1,3... las casillas hacia donde mira
+-- Los pasillos tienen que ser de 2 casillas o mas.
+-- ON DUPLICATE KEY UPDATE: si el museo ya existe se le pone el mapa nuevo.
 INSERT INTO museo (id, nombre, dificultad, ancho, alto, mapa, recompensa, nombreObra) VALUES
-    (1, 'BCBL', 1, 12, 8, CONCAT_WS(CHAR(10),
-        '############',
-        '#E.........#',
-        '#.####.###.#',
-        '#......#...#',
-        '#.####...#.#',
-        '#.#..#.#.#.#',
-        '#....#.#..O#',
-        '############'), 150, 'La Dama Azul'),
-    (2, 'EESAB', 2, 12, 8, CONCAT_WS(CHAR(10),
-        '############',
-        '#E.....#...#',
-        '#.####.#.#.#',
-        '#.#....#.#.#',
-        '#.#.####.#.#',
-        '#.#......#.#',
-        '#.########O#',
-        '############'), 300, 'El Retrato'),
-    (3, 'EETAC', 3, 12, 8, CONCAT_WS(CHAR(10),
-        '############',
-        '#E..#......#',
-        '#.#.#.####.#',
-        '#.#...#....#',
-        '#.####.#.###',
-        '#......#...#',
-        '#.######.O.#',
-        '############'), 500, 'El Códice Perdido')
+    (1, 'BCBL', 1, 22, 14, CONCAT_WS(CHAR(10),
+        '# # # # # # # # # # # # # # # # # # # # # #',
+        '# E . . . . . . . . . . . . . . . . . . . #',
+        '# . S . . . . . . . . . . . . . . . . . . #',
+        '# . . # # # # # # # # . . # # # # # # . . #',
+        '# . . # # # # # # # # . . # # # # # # . . #',
+        '# . . G1,1 . . . . . . . G1,2 . # # . . . . . . #',
+        '# . . . . . . . . . . . . # # . . . . . . #',
+        '# . . # # # # # # # # . . . . . . # # . . #',
+        '# . . # # # # # # # # . . . . C1,2 C1,3 # # . . #',
+        '# . . # # . . . . # # . . # # C1,1 . # # . . #',
+        '# . . # # . . . . # # . . # # . . # # . . #',
+        '# . . . . . . . . # # . . # # . . . . . . #',
+        '# . . . . . . . . # # . . # # . . . . . O #',
+        '# # # # # # # # # # # # # # # # # # # # # #'), 150, 'La Dama Azul'),
+    (2, 'EESAB', 2, 22, 14, CONCAT_WS(CHAR(10),
+        '# # # # # # # # # # # # # # # # # # # # # #',
+        '# E . . . . . C1,1 C1,2 . . . . # # G2,1 . . . . . #',
+        '# . S . . . . . C1,3 . . . . # # . . . . . . #',
+        '# . . # # # # # # # # . . # # . . # # C2,1 . #',
+        '# . . # # # # # # # # . . # # . . # # C2,2 C2,3 #',
+        '# . . # # G1,1 . . . . . G1,2 . # # . . # # . . #',
+        '# . . # # . . . . . . . . # # . . # # . . #',
+        '# . . # # . . # # # # # # # # G2,2 . # # . . #',
+        '# . . # # . . # # # # # # # # . . # # . . #',
+        '# . . # # . . . . . . . . . . . . # # . . #',
+        '# . . # # . . . . . . . . . . . . # # . . #',
+        '# . . # # # # # # # # # # # # # # # # . . #',
+        '# . . # # # # # # # # # # # # # # # # . O #',
+        '# # # # # # # # # # # # # # # # # # # # # #'), 300, 'El Retrato'),
+    (3, 'EETAC', 3, 22, 14, CONCAT_WS(CHAR(10),
+        '# # # # # # # # # # # # # # # # # # # # # #',
+        '# E . . . . . # # G1,1 . . . . . . . . . G1,2 . #',
+        '# . S . . . . # # . . . . . . . . . . . . #',
+        '# G3,1 . # # . . # # . . # # # # # # # # . . #',
+        '# . . # # . . # # . . # # # # # # # # . . #',
+        '# . . # # C1,1 C1,2 . . . . # # G2,1 . . . . . G2,2 . #',
+        '# . . # # . C1,3 . . . . # # . . . . . . . . #',
+        '# . . # # # # # # # # . . # # . . # # # # #',
+        '# . . # # # # # # # # . . # # . . # # # # #',
+        '# G3,2 . . . . . . . . . . . # # C2,1 . . . . . #',
+        '# . . . . . . . . . . . . # # C2,2 C2,3 . . . . #',
+        '# . . # # # # # # # # # # # # . . . . . . #',
+        '# . . # # # # # # # # # # # # . . . O . . #',
+        '# # # # # # # # # # # # # # # # # # # # # #'), 500, 'El Códice Perdido')
 ON DUPLICATE KEY UPDATE nombre = VALUES(nombre), dificultad = VALUES(dificultad), ancho = VALUES(ancho),
     alto = VALUES(alto), mapa = VALUES(mapa), recompensa = VALUES(recompensa), nombreObra = VALUES(nombreObra);
 
--- Vigilantes. x = columna, y = fila (desde 0, arriba a la izquierda), siempre sobre suelo.
--- GUARDIA: camina de un punto a otro de 'ruta' ("x,y;x,y"). CAMARA: fija, solo mira hacia 'direccion'.
-INSERT IGNORE INTO vigilante (id, museoId, tipo, x, y, direccion, ruta) VALUES
-    (1, 1, 'GUARDIA', 2, 3, 'ESTE', '2,3;6,3'),
-    (2, 1, 'CAMARA', 8, 5, 'NORTE', ''),
-    (3, 2, 'GUARDIA', 3, 3, 'ESTE', '3,3;6,3'),
-    (4, 2, 'GUARDIA', 8, 1, 'SUR', '8,1;8,4'),
-    (5, 2, 'CAMARA', 4, 1, 'ESTE', ''),
-    (6, 2, 'CAMARA', 10, 2, 'SUR', ''),
-    (7, 3, 'GUARDIA', 5, 1, 'ESTE', '5,1;10,1'),
-    (8, 3, 'GUARDIA', 7, 3, 'ESTE', '7,3;10,3'),
-    (9, 3, 'GUARDIA', 1, 2, 'SUR', '1,2;1,5'),
-    (10, 3, 'CAMARA', 3, 3, 'ESTE', ''),
-    (11, 3, 'CAMARA', 8, 5, 'SUR', '');
+-- Los vigilantes ahora van dentro del mapa: se borran los de la tabla que habia antes (issue #58).
+DELETE FROM vigilante WHERE museoId IN (1, 2, 3);
