@@ -13,6 +13,9 @@ public class Vigilante : MonoBehaviour
     public MeshFilter cono;
     public LayerMask obstaculos;
 
+    // Radio del jugador (0.3) + su skin (0.08) + radio del guardia (0.3): no se pueden acercar mas de 0.68
+    const float DistanciaToque = 0.75f;
+
     [HideInInspector] public List<Vector3> ruta = new List<Vector3>();
 
     int destino = 0;
@@ -74,6 +77,15 @@ public class Vigilante : MonoBehaviour
         direccion.y = 0;
         if (Vector3.Angle(transform.forward, direccion) > angulo / 2) return false;
         return direccion.magnitude < DistanciaPared(direccion);
+    }
+
+    // Si el jugador le toca, aunque sea por la espalda. Las camaras no tocan
+    public bool Toca(Vector3 jugador)
+    {
+        if (esCamara) return false;
+        Vector3 direccion = jugador - transform.position;
+        direccion.y = 0; // solo la distancia en el suelo
+        return direccion.magnitude < DistanciaToque;
     }
 
     // Lanza rayos en abanico y une los puntos donde chocan con triangulos

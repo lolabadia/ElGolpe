@@ -210,14 +210,21 @@ public class Juego : MonoBehaviour
     void ActualizarSospecha()
     {
         bool visto = false;
+        bool tocado = false;
         foreach (Vigilante vigilante in vigilantes)
         {
             if (vigilante.VeA(jugador.transform.position)) visto = true;
+            if (vigilante.Toca(jugador.transform.position)) tocado = true;
         }
-        if (Time.time < invisibleHasta) visto = false; // humo de la bomba
+        if (Time.time < invisibleHasta) // humo de la bomba
+        {
+            visto = false;
+            tocado = false;
+        }
 
         if (visto) sospecha += 1.2f * Time.deltaTime;
         else sospecha -= 0.4f * Time.deltaTime;
+        if (tocado) sospecha = 1; // tocar a un guardia es como llenar la barra
         sospecha = Mathf.Clamp01(sospecha);
 
         barraSospecha.rectTransform.localScale = new Vector3(sospecha, 1, 1);
