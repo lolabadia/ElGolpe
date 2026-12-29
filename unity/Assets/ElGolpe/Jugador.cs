@@ -41,6 +41,17 @@ public class Jugador : MonoBehaviour
         Vector3 movimiento = direccion * velocidad;
         movimiento.y = velocidadY;
         controller.Move(movimiento * Time.deltaTime);
+
+        if (Input.GetKeyDown(KeyCode.E)) AlternarPuertas();
+    }
+
+    // Abre o cierra las puertas a menos de 1 unidad
+    void AlternarPuertas()
+    {
+        foreach (Puerta puerta in Puerta.puertas)
+        {
+            if (Vector3.Distance(transform.position, puerta.transform.position) < 1) puerta.Alternar();
+        }
     }
 
     void OnTriggerEnter(Collider otro)

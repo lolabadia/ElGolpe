@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // El mapa es un texto con las casillas separadas por espacios:
-// # pared   . suelo   B caja   E entrada   S salida   O obra
+// # pared   . suelo   B caja   E entrada   S salida   O obra   D puerta
 // G1,1 G1,2 G1,3...  camino del guardia 1
 // C1,1 es la camara 1 y C1,2 C1,3... hacia donde mira
 // Los pasillos tienen que ser de 2 casillas o mas
@@ -102,7 +102,7 @@ public class Mapa
             foreach (string casilla in fila)
             {
                 if (casilla.Contains(",")) numeros++;
-                else if (casilla.Length != 1 || !"#.BESO".Contains(casilla)) return true;
+                else if (casilla.Length != 1 || !"#.BESOD".Contains(casilla)) return true;
             }
         }
 
@@ -125,6 +125,12 @@ public class Mapa
         foreach (Vector2Int casilla in Buscar("#"))
         {
             GameObject.Instantiate(pared, Posicion(casilla), Quaternion.identity);
+        }
+        foreach (Vector2Int casilla in Buscar("D"))
+        {
+            GameObject puerta = GameObject.Instantiate(pared, Posicion(casilla), Quaternion.identity);
+            puerta.AddComponent<Puerta>();
+            foreach (Renderer r in puerta.GetComponentsInChildren<Renderer>()) r.material.color = new Color(0.55f, 0.3f, 0.1f); // marron
         }
         foreach (Vector2Int casilla in Buscar("B"))
         {
