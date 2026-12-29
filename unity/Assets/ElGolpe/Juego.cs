@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -31,7 +32,15 @@ public class Juego : MonoBehaviour
     public Dropdown desplegable;
     public GameObject botonMenu;
 
-    TextAsset[] mapas;
+    [Header("Login")]
+    public GameObject panelLogin;
+    public InputField campoNombre;
+    public InputField campoPassword;
+    public Text mensaje;
+
+    Museo[] museos;
+    Museo museo; // el que se esta jugando
+    float inicio; // Time.time al empezar, para el tiempo de la partida
     Jugador jugador;
     GameObject obra;
     List<Vigilante> vigilantes = new List<Vigilante>();
@@ -41,17 +50,66 @@ public class Juego : MonoBehaviour
 
     void Start()
     {
-        mapas = Resources.LoadAll<TextAsset>("Mapas");
-        List<string> nombres = new List<string>();
-        foreach (TextAsset mapa in mapas) nombres.Add(mapa.name);
-        desplegable.ClearOptions();
-        desplegable.AddOptions(nombres);
+        menu.SetActive(false);
+        // si ya ha entrado antes (vuelve del menu) no hace falta otra vez el login
+        if (Api.usuario == null) panelLogin.SetActive(true);
+        else StartCoroutine(CargarMuseos());
     }
 
-    // Boton Jugar
+    // Boton Entrar
+    public void Entrar()
+    {
+        mensaje.text = "Entrando...";
+        Login datos = new Login { nombre = campoNombre.text, password = campoPassword.text };
+        StartCoroutine(Api.Peticion("POST", "usuarios/login", datos, (codigo, texto) =>
+        {
+            if (codigo == 200)
+            {
+                Api.usuario = JsonUtility.FromJson<Usuario>(texto);
+                StartCoroutine(CargarMuseos());
+            }
+            else if (codigo == 401) mensaje.text = "Nombre o contraseña incorrectos";
+            else if (codigo == 400) mensaje.text = "Escribe el nombre y la contraseña";
+            else mensaje.text = "No se puede conectar con el servidor";
+        }));
+    }
+
+    // Pone los museos del servidor en el desplegable
+    IEnumerator CargarMuseos()
+    {
+        yield return Api.Peticion("GET", "museos", null, (codigo, texto) =>
+        {
+            if (codigo != 200)
+            {
+                panelLogin.SetActive(true);
+                mensaje.text = "No se puede conectar con el servidor";
+                return;
+            }
+            museos = Api.LeerMuseos(texto);
+            List<string> nombres = new List<string>();
+            foreach (Museo m in museos) nombres.Add(m.nombre + " (nivel " + m.dificultad + ")");
+            desplegable.ClearOptions();
+            desplegable.AddOptions(nombres);
+            panelLogin.SetActive(false);
+            menu.SetActive(true);
+        });
+    }
+
+    // Boton Jugar: pide al servidor el mapa del museo elegido
     public void Jugar()
     {
-        Mapa mapa = new Mapa(mapas[desplegable.value].text);
+        int id = museos[desplegable.value].id;
+        StartCoroutine(Api.Peticion("GET", "museos/" + id, null, (codigo, texto) =>
+        {
+            if (codigo == 200) Empezar(JsonUtility.FromJson<Museo>(texto));
+            else Debug.LogError("No se ha podido cargar el museo " + id + " (codigo " + codigo + ")");
+        }));
+    }
+
+    void Empezar(Museo elegido)
+    {
+        museo = elegido;
+        Mapa mapa = new Mapa(string.Join("\n", museo.mapa));
         if (mapa.Error() != null)
         {
             Debug.LogError(mapa.Error());
@@ -67,7 +125,8 @@ public class Juego : MonoBehaviour
 
         menu.SetActive(false);
         hudPartida.SetActive(true);
-        objetivo.text = "Roba la obra";
+        objetivo.text = "Roba " + museo.nombreObra;
+        inicio = Time.time;
         jugando = true;
     }
 
@@ -121,7 +180,7 @@ public class Juego : MonoBehaviour
         sospecha = Mathf.Clamp01(sospecha);
 
         barraSospecha.rectTransform.localScale = new Vector3(sospecha, 1, 1);
-        if (sospecha == 1) Terminar();
+        if (sospecha == 1) Terminar(false);
     }
 
     // Lo llama el jugador al tocar la obra
@@ -135,13 +194,34 @@ public class Juego : MonoBehaviour
     // Lo llama el jugador al tocar la salida
     public void Salir()
     {
-        if (robada) Terminar();
+        if (robada) Terminar(true);
     }
 
-    void Terminar()
+    void Terminar(bool exito)
     {
+        int segundos = Mathf.RoundToInt(Time.time - inicio); // Time.time no avanza en pausa
         jugando = false;
         Pausar(true);
+        if (exito) objetivo.text = "¡Robo conseguido!";
+        else objetivo.text = "¡Te han pillado!";
+        GuardarPartida(exito, segundos);
+    }
+
+    // Envia el resultado al servidor, que suma las monedas si ha ganado
+    void GuardarPartida(bool exito, int segundos)
+    {
+        Partida partida = new Partida { museoId = museo.id, exito = exito, tiempoSegundos = segundos };
+        StartCoroutine(Api.Peticion("POST", "usuarios/" + Api.usuario.id + "/partidas", partida, (codigo, texto) =>
+        {
+            if (codigo == 201)
+            {
+                ResultadoPartida resultado = JsonUtility.FromJson<ResultadoPartida>(texto);
+                Api.usuario.monedas = resultado.monedasTotales;
+                if (exito) objetivo.text += " +" + resultado.monedasGanadas + " monedas (tienes " + resultado.monedasTotales + ")";
+            }
+            else if (codigo == 403) objetivo.text += " Este nivel aun esta bloqueado, la partida no cuenta";
+            else objetivo.text += " No se ha podido guardar la partida";
+        }));
     }
 
     void Pausar(bool pausa)
