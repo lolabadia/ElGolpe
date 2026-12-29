@@ -94,7 +94,7 @@ INSERT IGNORE INTO objeto (id, nombre, descripcion, precio, efecto) VALUES
 
 -- Museos (issue #9). Los mapas tienen el formato del juego de Unity (issue #58, ver unity/Assets/ElGolpe/Mapa.cs
 -- y src/main/java/edu/upc/dsa/util/Mapa.java): 'alto' filas de 'ancho' casillas separadas por espacios.
---   # pared   . suelo   B caja   E entrada   S salida   O la obra que se roba
+--   # pared   . suelo   B caja   E entrada   S salida   O la obra que se roba   D puerta
 --   G1,1 G1,2...  camino del guardia 1, en orden (va y vuelve)
 --   C1,1 es la camara 1 y C1,2 C1,3... las casillas hacia donde mira
 -- Los pasillos tienen que ser de 2 casillas o mas.
@@ -104,7 +104,7 @@ INSERT INTO museo (id, nombre, dificultad, ancho, alto, mapa, recompensa, nombre
         '# # # # # # # # # # # # # # # # # # # # # #',
         '# E . . . . . . . . . . . . . . . . . . . #',
         '# . S . . . . . . . . . . . . . . . . . . #',
-        '# . . # # # # # # # # . . # # # # # # . . #',
+        '# . . # # # # # # # # . . # # # # # # D D #',
         '# . . # # # # # # # # . . # # # # # # . . #',
         '# . . G1,1 . . . . . . . G1,2 . # # . . . . . . #',
         '# . . . . . . . . . . . . # # . . . . . . #',
@@ -122,7 +122,7 @@ INSERT INTO museo (id, nombre, dificultad, ancho, alto, mapa, recompensa, nombre
         '# . . # # # # # # # # . . # # . . # # C2,1 . #',
         '# . . # # # # # # # # . . # # . . # # C2,2 C2,3 #',
         '# . . # # G1,1 . . . . . G1,2 . # # . . # # . . #',
-        '# . . # # . . . . . . . . # # . . # # . . #',
+        '# D D # # . . . . . . . . # # . . # # . . #',
         '# . . # # . . # # # # # # # # G2,2 . # # . . #',
         '# . . # # . . # # # # # # # # . . # # . . #',
         '# . . # # . . . . . . . . . . . . # # . . #',
@@ -140,8 +140,8 @@ INSERT INTO museo (id, nombre, dificultad, ancho, alto, mapa, recompensa, nombre
         '# . . # # . C1,3 . . . . # # . . . . . . . . #',
         '# . . # # # # # # # # . . # # . . # # # # #',
         '# . . # # # # # # # # . . # # . . # # # # #',
-        '# G3,2 . . . . . . . . . . . # # C2,1 . . . . . #',
-        '# . . . . . . . . . . . . # # C2,2 C2,3 . . . . #',
+        '# G3,2 . . . . D . . . . . . # # C2,1 . . . . . #',
+        '# . . . . . D . . . . . . # # C2,2 C2,3 . . . . #',
         '# . . # # # # # # # # # # # # . . . . . . #',
         '# . . # # # # # # # # # # # # . . . O . . #',
         '# # # # # # # # # # # # # # # # # # # # # #'), 500, 'El Códice Perdido')

@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * Lee un mapa con el formato del juego (el mismo que unity/Assets/ElGolpe/Mapa.cs).
  * Una fila por linea y las casillas separadas por espacios:
- *   #  pared   .  suelo   B  caja   E  entrada   S  salida   O  obra
+ *   #  pared   .  suelo   B  caja   E  entrada   S  salida   O  obra   D  puerta
  *   G1,1 G1,2 G1,3...  camino del guardia 1, en orden
  *   C1,1 es la camara 1 y C1,2 C1,3... las casillas hacia donde mira
  * x = columna, y = fila, desde 0 arriba a la izquierda.
@@ -125,7 +125,7 @@ public class Mapa {
             if (fila.length != getAncho()) return true;
             for (String casilla : fila) {
                 if (casilla.contains(",")) numeros++;
-                else if (casilla.length() != 1 || !"#.BESO".contains(casilla)) return true;
+                else if (casilla.length() != 1 || !"#.BESOD".contains(casilla)) return true;
             }
         }
         for (String nombre : nombresVigilantes()) {

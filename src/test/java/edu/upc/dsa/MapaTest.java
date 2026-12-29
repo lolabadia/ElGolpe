@@ -41,6 +41,12 @@ public class MapaTest {
     }
 
     @Test
+    public void testPuerta() {
+        Mapa m = new Mapa("# # # # #\n# E D O #\n# S . . #\n# # # # #");
+        Assert.assertNull(m.error());
+    }
+
+    @Test
     public void testMapaVacio() {
         Assert.assertTrue(new Mapa(null).estaVacio());
         Assert.assertTrue(new Mapa("").getFilas().isEmpty());
