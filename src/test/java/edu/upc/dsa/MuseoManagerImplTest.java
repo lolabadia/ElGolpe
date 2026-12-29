@@ -5,6 +5,7 @@ import edu.upc.dsa.domain.models.TipoVigilante;
 import edu.upc.dsa.domain.models.Vigilante;
 import edu.upc.dsa.domain.repository.MuseoManager;
 import edu.upc.dsa.domain.repository.MuseoManagerImpl;
+import edu.upc.dsa.exceptions.MapaNoValido;
 import edu.upc.dsa.exceptions.MuseoNoEncontrado;
 import edu.upc.dsa.util.Mapa;
 import org.junit.Assert;
@@ -57,5 +58,40 @@ public class MuseoManagerImplTest {
         Assert.assertEquals(TipoVigilante.CAMARA, lista.get(1).getTipo());
 
         Assert.assertThrows(MuseoNoEncontrado.class, () -> mm.getVigilantes(999));
+    }
+
+    @Test
+    public void testGuardarMapa() throws Exception {
+        String original = mm.getMuseo(1).getMapa();
+        List<String> filas = new Mapa(original).getFilas();
+        try {
+            // una caja al lado de la entrada: "# E . ..." pasa a "# E B ..."
+            filas.set(1, filas.get(1).replaceFirst("E \\.", "E B"));
+            mm.guardarMapa(1, filas);
+            Assert.assertEquals(filas.get(1), new Mapa(mm.getMuseo(1).getMapa()).getFilas().get(1));
+        } finally {
+            mm.guardarMapa(1, new Mapa(original).getFilas()); // deja el mapa como estaba
+        }
+        Assert.assertEquals(original, mm.getMuseo(1).getMapa());
+    }
+
+    @Test
+    public void testGuardarMapaNoValido() {
+        String original = mm.getMuseo(1).getMapa();
+        List<String> filas = new Mapa(original).getFilas();
+
+        // sin la entrada
+        filas.set(1, filas.get(1).replace("E", "."));
+        Assert.assertThrows(MapaNoValido.class, () -> mm.guardarMapa(1, filas));
+        // con una fila menos
+        Assert.assertThrows(MapaNoValido.class, () -> mm.guardarMapa(1, filas.subList(1, filas.size())));
+
+        Assert.assertEquals(original, mm.getMuseo(1).getMapa()); // no se ha guardado nada
+    }
+
+    @Test
+    public void testGuardarMapaMuseoNoExiste() {
+        List<String> filas = new Mapa(mm.getMuseo(1).getMapa()).getFilas();
+        Assert.assertThrows(MuseoNoEncontrado.class, () -> mm.guardarMapa(999, filas));
     }
 }

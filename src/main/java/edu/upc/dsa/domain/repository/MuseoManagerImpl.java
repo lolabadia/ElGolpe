@@ -2,6 +2,7 @@ package edu.upc.dsa.domain.repository;
 
 import edu.upc.dsa.domain.models.Museo;
 import edu.upc.dsa.domain.models.Vigilante;
+import edu.upc.dsa.exceptions.MapaNoValido;
 import edu.upc.dsa.exceptions.MuseoNoEncontrado;
 import edu.upc.dsa.orm.FactorySession;
 import edu.upc.dsa.orm.Session;
@@ -56,6 +57,31 @@ public class MuseoManagerImpl implements MuseoManager {
             List<Vigilante> vigilantes = new Mapa(museo.getMapa()).vigilantes(museoId);
             logger.info("getVigilantes retorna " + vigilantes.size() + " vigilantes");
             return vigilantes;
+        }
+    }
+
+    @Override
+    public void guardarMapa(int museoId, List<String> filas) throws MuseoNoEncontrado, MapaNoValido {
+        logger.info("guardarMapa del museo " + museoId);
+        try (Session session = FactorySession.abrir()) {
+            Museo museo = session.obtener(Museo.class, museoId);
+            if (museo == null) {
+                logger.error("no existe el museo " + museoId);
+                throw new MuseoNoEncontrado();
+            }
+            Mapa mapa = new Mapa(String.join("\n", filas));
+            if (mapa.getAncho() != museo.getAncho() || mapa.getAlto() != museo.getAlto()) {
+                String motivo = "El mapa tiene que ser de " + museo.getAncho() + "x" + museo.getAlto();
+                logger.error(motivo);
+                throw new MapaNoValido(motivo);
+            }
+            if (mapa.error() != null) {
+                logger.error(mapa.error());
+                throw new MapaNoValido(mapa.error());
+            }
+            museo.setMapa(String.join("\n", mapa.getFilas())); // con un solo espacio entre casillas
+            session.actualizar(museo);
+            logger.info("guardarMapa: mapa del museo " + museoId + " guardado");
         }
     }
 }
