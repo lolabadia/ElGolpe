@@ -77,21 +77,30 @@ public class TiendaManagerImpl implements TiendaManager {
             logger.error("no existe el objeto " + objetoId);
             throw new ObjetoNoEncontrado();
         }
-        int precioTotal = o.getPrecio() * cantidad;
-        if (u.getMonedas() < precioTotal) {
-            logger.error("monedas insuficientes: tiene " + u.getMonedas() + ", necesita " + precioTotal);
+        // en long para que una cantidad enorme no se desborde y salga un precio negativo
+        long precio = (long) o.getPrecio() * cantidad;
+        if (u.getMonedas() < precio) {
+            logger.error("monedas insuficientes: tiene " + u.getMonedas() + ", necesita " + precio);
             throw new MonedasInsuficientes();
         }
+        int precioTotal = (int) precio; // cabe en un int porque no pasa de las monedas que tiene
 
         String fecha = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
         try (Connection c = Conexion.getConnection()) {
             // las tres operaciones van juntas: o se hacen todas o ninguna
             c.setAutoCommit(false);
             try {
-                PreparedStatement ps = c.prepareStatement("UPDATE usuario SET monedas = monedas - ? WHERE id = ?");
+                // solo resta si tiene suficientes monedas (la comprobacion y la resta van en una sola sentencia,
+                // asi dos compras a la vez no pueden dejarle en negativo)
+                PreparedStatement ps = c.prepareStatement("UPDATE usuario SET monedas = monedas - ? WHERE id = ? AND monedas >= ?");
                 ps.setInt(1, precioTotal);
                 ps.setInt(2, usuarioId);
-                ps.executeUpdate();
+                ps.setInt(3, precioTotal);
+                if (ps.executeUpdate() == 0) {
+                    c.rollback();
+                    logger.error("monedas insuficientes al restar " + precioTotal);
+                    throw new MonedasInsuficientes();
+                }
 
                 ps = c.prepareStatement("UPDATE entrada_inventario SET cantidad = cantidad + ? WHERE usuarioId = ? AND objetoId = ?");
                 ps.setInt(1, cantidad);

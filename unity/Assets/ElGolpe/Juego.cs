@@ -41,6 +41,7 @@ public class Juego : MonoBehaviour
     Museo[] museos;
     Museo museo; // el que se esta jugando
     float inicio; // Time.time al empezar, para el tiempo de la partida
+    Text cronometro; // copia del texto del objetivo, arriba a la derecha
     Jugador jugador;
     GameObject obra;
     List<Vigilante> vigilantes = new List<Vigilante>();
@@ -163,6 +164,7 @@ public class Juego : MonoBehaviour
         menu.SetActive(false);
         hudPartida.SetActive(true);
         objetivo.text = "Roba " + museo.nombreObra;
+        PonerCronometro();
         inicio = Time.time;
         jugando = true;
     }
@@ -186,6 +188,7 @@ public class Juego : MonoBehaviour
 
         LeerBotones();
         ActualizarSospecha();
+        if (jugando) cronometro.text = Tiempo(Mathf.FloorToInt(Time.time - inicio));
     }
 
     void LateUpdate()
@@ -271,6 +274,7 @@ public class Juego : MonoBehaviour
         jugando = false;
         Pausar(true);
         PonerBotonReintentar();
+        cronometro.text = Tiempo(segundos); // se queda con el tiempo que se envia
         if (exito) objetivo.text = "¡Robo conseguido!";
         else objetivo.text = "¡Te han pillado!";
         GuardarPartida(exito, segundos);
@@ -306,6 +310,26 @@ public class Juego : MonoBehaviour
         else Time.timeScale = 1;
         jugador.enabled = !pausa;
         botonMenu.SetActive(pausa);
+    }
+
+    // Copia el texto del objetivo arriba a la derecha, donde no tapa nada
+    void PonerCronometro()
+    {
+        cronometro = Instantiate(objetivo, objetivo.transform.parent);
+        RectTransform rect = cronometro.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(1, 1);
+        rect.anchorMax = new Vector2(1, 1);
+        rect.pivot = new Vector2(1, 1);
+        rect.anchoredPosition = new Vector2(-20, -20);
+        rect.sizeDelta = new Vector2(150, 40);
+        cronometro.alignment = TextAnchor.UpperRight;
+        cronometro.text = Tiempo(0);
+    }
+
+    // Segundos en formato m:ss (75 -> "1:15")
+    string Tiempo(int segundos)
+    {
+        return (segundos / 60) + ":" + (segundos % 60).ToString("00");
     }
 
     // Copia el boton del menu debajo de el, solo al terminar (en la pausa no sale)

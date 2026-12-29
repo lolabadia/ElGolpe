@@ -64,6 +64,16 @@ public class TiendaManagerImplTest {
     }
 
     @Test
+    public void testCantidadEnorme() throws Exception {
+        // 50 * 50000000 no cabe en un int: en int saldria un precio negativo y le sumaria monedas
+        Assert.assertThrows(MonedasInsuficientes.class, () -> tm.comprar(vera.getId(), 1, 50000000));
+        Assert.assertThrows(MonedasInsuficientes.class, () -> tm.comprar(vera.getId(), 1, Integer.MAX_VALUE));
+        Assert.assertEquals(100, um.getUsuario(vera.getId()).getMonedas());
+        Assert.assertEquals(0, tm.numCompras());
+        Assert.assertTrue(tm.getInventario(vera.getId()).isEmpty());
+    }
+
+    @Test
     public void testObjetoNoEncontrado() {
         Assert.assertThrows(ObjetoNoEncontrado.class, () -> tm.comprar(vera.getId(), 99, 1));
         Assert.assertThrows(UsuarioNoEncontrado.class, () -> tm.comprar(99, 1, 1));
