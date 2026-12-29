@@ -50,8 +50,11 @@ public class Juego : MonoBehaviour
     static int reintento = -1; // museo del desplegable a jugar al recargar la escena, -1 si ninguno
 
     // Objetos de la tienda (los ids son los del servidor)
+    const int Ganzua = 1;     // abre una puerta (y las de su pasillo)
     const int Bomba = 2;      // vida extra
     const int Zapatillas = 3; // mas velocidad
+    int ganzuas = 0;          // las que le quedan
+    int ganzuasUsadas = 0;
     int bombas = 0;           // las que le quedan
     int bombasUsadas = 0;
     bool conZapatillas = false; // si tiene se gasta una al empezar
@@ -126,6 +129,7 @@ public class Juego : MonoBehaviour
             if (codigo != 200) return; // se juega sin objetos
             foreach (ObjetoInventario o in Api.LeerInventario(texto))
             {
+                if (o.objetoId == Ganzua) ganzuas = o.cantidad;
                 if (o.objetoId == Bomba) bombas = o.cantidad;
                 if (o.objetoId == Zapatillas) conZapatillas = o.cantidad > 0;
             }
@@ -232,6 +236,21 @@ public class Juego : MonoBehaviour
         objetivo.text = "¡Bomba de humo! (te quedan " + bombas + ") " + falta;
     }
 
+    // Lo llama el jugador en una puerta bloqueada. Devuelve si tenia ganzua
+    public bool UsarGanzua()
+    {
+        string falta = robada ? "Escapa por la salida" : "Roba " + museo.nombreObra;
+        if (ganzuas == 0)
+        {
+            objetivo.text = "Necesitas una ganzúa para abrir la puerta. " + falta;
+            return false;
+        }
+        ganzuas--;
+        ganzuasUsadas++;
+        objetivo.text = "¡Has gastado una ganzúa! (te quedan " + ganzuas + ") " + falta;
+        return true;
+    }
+
     // Lo llama el jugador al tocar la obra
     public void Robar()
     {
@@ -264,6 +283,7 @@ public class Juego : MonoBehaviour
 
         // solo lo gastado: el servidor no acepta cantidades de 0
         List<ObjetoUsado> usados = new List<ObjetoUsado>();
+        if (ganzuasUsadas > 0) usados.Add(new ObjetoUsado { objetoId = Ganzua, cantidad = ganzuasUsadas });
         if (bombasUsadas > 0) usados.Add(new ObjetoUsado { objetoId = Bomba, cantidad = bombasUsadas });
         if (conZapatillas) usados.Add(new ObjetoUsado { objetoId = Zapatillas, cantidad = 1 });
         partida.objetosUsados = usados.ToArray();

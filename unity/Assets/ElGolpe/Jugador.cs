@@ -45,13 +45,17 @@ public class Jugador : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.E)) AlternarPuertas();
     }
 
-    // Abre o cierra las puertas a menos de 1 unidad
+    // Abre o cierra una puerta a menos de 1 unidad (con las de su pasillo)
     void AlternarPuertas()
     {
+        Puerta cerca = null;
         foreach (Puerta puerta in Puerta.puertas)
         {
-            if (Vector3.Distance(transform.position, puerta.transform.position) < 1) puerta.Alternar();
+            if (Vector3.Distance(transform.position, puerta.transform.position) < 1) cerca = puerta;
         }
+        if (cerca == null) return;
+        if (cerca.bloqueada && !juego.UsarGanzua()) return; // sin ganzua no se abre
+        cerca.Alternar();
     }
 
     void OnTriggerEnter(Collider otro)
