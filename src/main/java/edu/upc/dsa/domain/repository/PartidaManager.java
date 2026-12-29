@@ -1,6 +1,7 @@
 package edu.upc.dsa.domain.repository;
 
 import edu.upc.dsa.domain.models.Partida;
+import edu.upc.dsa.dto.EstadisticasTO;
 import edu.upc.dsa.dto.HistorialPartidaTO;
 import edu.upc.dsa.dto.RankingTO;
 import edu.upc.dsa.exceptions.MuseoNoEncontrado;
@@ -26,6 +27,11 @@ public interface PartidaManager {
      * Partidas jugadas por el usuario, la mas reciente primero, con el nombre del museo (issue #51).
      */
     List<HistorialPartidaTO> getHistorial(int usuarioId) throws UsuarioNoEncontrado;
+
+    /**
+     * Cuantas partidas ha jugado y cuantas ha ganado el usuario (issue #66).
+     */
+    EstadisticasTO getEstadisticas(int usuarioId) throws UsuarioNoEncontrado;
 
     int numPartidas();
 

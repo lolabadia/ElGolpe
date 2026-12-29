@@ -25,6 +25,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import edu.upc.dsa.elgolpe.api.ApiClient;
 import edu.upc.dsa.elgolpe.models.EliminarCuentaRequest;
+import edu.upc.dsa.elgolpe.models.Estadisticas;
 import edu.upc.dsa.elgolpe.models.PartidaHistorial;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -69,6 +70,7 @@ public class PerfilActivity extends AppCompatActivity {
         rvHistorial.setAdapter(adapter);
         tvHistorialMissatge = findViewById(R.id.tvHistorialMissatge);
         carregarHistorial();
+        carregarEstadistiques();
 
         TextView tvNom = findViewById(R.id.tvNom);
         TextView tvEmail = findViewById(R.id.tvEmail);
@@ -109,6 +111,26 @@ public class PerfilActivity extends AppCompatActivity {
             public void onFailure(@NonNull Call<List<PartidaHistorial>> call, @NonNull Throwable t) {
                 progress.setVisibility(View.GONE);
                 mostrarMissatgeHistorial(getString(R.string.error_connexio));
+            }
+        });
+    }
+
+    /** Demana a l'API quantes partides ha jugat i guanyat. Si falla, la línia no es mostra. */
+    private void carregarEstadistiques() {
+        TextView tvEstadistiques = findViewById(R.id.tvEstadistiques);
+        ApiClient.getApi().getEstadisticas(sessio.getUsuarioId()).enqueue(new Callback<Estadisticas>() {
+            @Override
+            public void onResponse(@NonNull Call<Estadisticas> call, @NonNull Response<Estadisticas> response) {
+                Estadisticas e = response.body();
+                if (response.code() == 200 && e != null) {
+                    tvEstadistiques.setText(getString(R.string.perfil_estadistiques, e.getJugadas(), e.getGanadas()));
+                    tvEstadistiques.setVisibility(View.VISIBLE);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Estadisticas> call, @NonNull Throwable t) {
+                // sense connexió: no es mostra la línia
             }
         });
     }

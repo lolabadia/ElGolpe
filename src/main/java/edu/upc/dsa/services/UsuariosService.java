@@ -16,6 +16,7 @@ import edu.upc.dsa.dto.CompraTO;
 import edu.upc.dsa.dto.DevolucionRespuestaTO;
 import edu.upc.dsa.dto.DevolucionTO;
 import edu.upc.dsa.dto.EliminarCuentaTO;
+import edu.upc.dsa.dto.EstadisticasTO;
 import edu.upc.dsa.dto.HistorialPartidaTO;
 import edu.upc.dsa.dto.InventarioTO;
 import edu.upc.dsa.dto.LoginTO;
@@ -218,6 +219,22 @@ public class UsuariosService {
             List<HistorialPartidaTO> historial = pm.getHistorial(id);
             GenericEntity<List<HistorialPartidaTO>> entity = new GenericEntity<List<HistorialPartidaTO>>(historial) {};
             return Response.status(200).entity(entity).build();
+        } catch (UsuarioNoEncontrado e) {
+            return Response.status(404).build();
+        }
+    }
+
+    @GET
+    @Path("/{id}/estadisticas")
+    @Produces(MediaType.APPLICATION_JSON)
+    @ApiOperation(value = "Cuantas partidas ha jugado y ganado un usuario")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "Partidas jugadas y ganadas", response = EstadisticasTO.class),
+            @ApiResponse(code = 404, message = "No existe el usuario")
+    })
+    public Response getEstadisticas(@PathParam("id") int id) {
+        try {
+            return Response.status(200).entity(pm.getEstadisticas(id)).build();
         } catch (UsuarioNoEncontrado e) {
             return Response.status(404).build();
         }

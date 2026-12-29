@@ -7,6 +7,7 @@ import edu.upc.dsa.elgolpe.models.CompraRespuesta;
 import edu.upc.dsa.elgolpe.models.DevolucionRequest;
 import edu.upc.dsa.elgolpe.models.DevolucionRespuesta;
 import edu.upc.dsa.elgolpe.models.EliminarCuentaRequest;
+import edu.upc.dsa.elgolpe.models.Estadisticas;
 import edu.upc.dsa.elgolpe.models.InventarioItem;
 import edu.upc.dsa.elgolpe.models.LoginRequest;
 import edu.upc.dsa.elgolpe.models.Objeto;
@@ -41,6 +42,10 @@ public interface ElGolpeApi {
     /** 200 partides de l'usuari, la més recent primer (llista buida si no n'ha jugat cap) · 404 no existeix l'usuari */
     @GET("usuarios/{id}/partidas")
     Call<List<PartidaHistorial>> getHistorial(@Path("id") int usuarioId);
+
+    /** 200 partides jugades i guanyades · 404 no existeix l'usuari */
+    @GET("usuarios/{id}/estadisticas")
+    Call<Estadisticas> getEstadisticas(@Path("id") int usuarioId);
 
     // ---------- Botiga ----------
 
