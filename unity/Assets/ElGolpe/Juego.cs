@@ -47,6 +47,7 @@ public class Juego : MonoBehaviour
     bool jugando = false;
     bool robada = false;
     float sospecha = 0; // de 0 a 1, si llega a 1 te han pillado
+    static int reintento = -1; // museo del desplegable a jugar al recargar la escena, -1 si ninguno
 
     void Start()
     {
@@ -92,6 +93,14 @@ public class Juego : MonoBehaviour
             desplegable.AddOptions(nombres);
             panelLogin.SetActive(false);
             menu.SetActive(true);
+
+            // viene del boton Reintentar: empieza el mismo museo
+            if (reintento >= 0)
+            {
+                desplegable.value = reintento;
+                reintento = -1;
+                Jugar();
+            }
         });
     }
 
@@ -202,6 +211,7 @@ public class Juego : MonoBehaviour
         int segundos = Mathf.RoundToInt(Time.time - inicio); // Time.time no avanza en pausa
         jugando = false;
         Pausar(true);
+        PonerBotonReintentar();
         if (exito) objetivo.text = "¡Robo conseguido!";
         else objetivo.text = "¡Te han pillado!";
         GuardarPartida(exito, segundos);
@@ -230,6 +240,26 @@ public class Juego : MonoBehaviour
         else Time.timeScale = 1;
         jugador.enabled = !pausa;
         botonMenu.SetActive(pausa);
+    }
+
+    // Copia el boton del menu debajo de el, solo al terminar (en la pausa no sale)
+    void PonerBotonReintentar()
+    {
+        GameObject copia = Instantiate(botonMenu, botonMenu.transform.parent);
+        copia.GetComponent<RectTransform>().anchoredPosition += new Vector2(0, -60);
+        copia.GetComponentInChildren<Text>().text = "Reintentar";
+
+        // la copia trae el clic de VolverAlMenu del editor: se cambia por uno nuevo
+        Button boton = copia.GetComponent<Button>();
+        boton.onClick = new Button.ButtonClickedEvent();
+        boton.onClick.AddListener(Reintentar);
+    }
+
+    // Boton Reintentar: recarga la escena y vuelve a jugar el mismo museo
+    void Reintentar()
+    {
+        reintento = desplegable.value;
+        VolverAlMenu();
     }
 
     // Boton Volver al menu
