@@ -14,6 +14,6 @@ public interface MuseoManager {
     /** El museo con ese id, o null si no existe. */
     Museo getMuseo(int id);
 
-    /** Los vigilantes (guardias y camaras) de un museo. */
+    /** Los vigilantes (guardias y camaras) de un museo, sacados de su mapa. */
     List<Vigilante> getVigilantes(int museoId) throws MuseoNoEncontrado;
 }

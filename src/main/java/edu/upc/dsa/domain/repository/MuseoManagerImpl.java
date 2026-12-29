@@ -5,11 +5,10 @@ import edu.upc.dsa.domain.models.Vigilante;
 import edu.upc.dsa.exceptions.MuseoNoEncontrado;
 import edu.upc.dsa.orm.FactorySession;
 import edu.upc.dsa.orm.Session;
+import edu.upc.dsa.util.Mapa;
 import org.apache.log4j.Logger;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /** Museos y sus vigilantes. Los datos vienen de esquema.sql. */
 public class MuseoManagerImpl implements MuseoManager {
@@ -48,13 +47,13 @@ public class MuseoManagerImpl implements MuseoManager {
     public List<Vigilante> getVigilantes(int museoId) throws MuseoNoEncontrado {
         logger.info("getVigilantes del museo " + museoId);
         try (Session session = FactorySession.abrir()) {
-            if (session.obtener(Museo.class, museoId) == null) {
+            Museo museo = session.obtener(Museo.class, museoId);
+            if (museo == null) {
                 logger.error("no existe el museo " + museoId);
                 throw new MuseoNoEncontrado();
             }
-            Map<String, Object> filtros = new HashMap<>();
-            filtros.put("museoId", museoId);
-            List<Vigilante> vigilantes = session.buscar(Vigilante.class, filtros);
+            // los guardias y las camaras van dentro del mapa (G1,1 G1,2... C1,1...)
+            List<Vigilante> vigilantes = new Mapa(museo.getMapa()).vigilantes(museoId);
             logger.info("getVigilantes retorna " + vigilantes.size() + " vigilantes");
             return vigilantes;
         }

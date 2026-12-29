@@ -15,12 +15,13 @@ public class MuseoDetalleTOTest {
 
     @Test
     public void testMapaSeParteEnFilas() {
-        Museo m = new Museo(1, "Museo", 1, 4, 3, "####\n#EO#\n####", 100, "La obra");
-        Vigilante v = new Vigilante(1, 1, TipoVigilante.GUARDIA, 1, 1, "ESTE", "1,1;2,1");
+        // las casillas van separadas por espacios; sobran espacios para alinear, la API los quita
+        Museo m = new Museo(1, "Museo", 1, 4, 3, "# # # #\n# E   O #\n# # # #", 100, "La obra");
+        Vigilante v = new Vigilante(1, 1, TipoVigilante.GUARDIA, 1, 1, null, "1,1;2,1");
         MuseoDetalleTO d = new MuseoDetalleTO(m, Collections.singletonList(v));
 
         Assert.assertEquals(3, d.getMapa().size());
-        Assert.assertEquals("#EO#", d.getMapa().get(1));
+        Assert.assertEquals("# E O #", d.getMapa().get(1));
         Assert.assertEquals(1, d.getVigilantes().size());
         Assert.assertEquals("La obra", d.getNombreObra());
     }
