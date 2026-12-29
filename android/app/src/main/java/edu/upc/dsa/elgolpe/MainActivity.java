@@ -9,9 +9,10 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import edu.upc.dsa.elgolpe.botiga.BotigaActivity;
 import edu.upc.dsa.elgolpe.botiga.InventariActivity;
+import edu.upc.dsa.elgolpe.museus.MuseusActivity;
 
 /**
- * Pantalla després del login: mostra l'usuari i les monedes i porta a la botiga, a l'inventari i al perfil.
+ * Pantalla després del login: mostra l'usuari i les monedes i porta als museus, a la botiga, a l'inventari i al perfil.
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -28,6 +29,9 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_main);
+
+        Button btnMuseus = findViewById(R.id.btnMuseus);
+        btnMuseus.setOnClickListener(v -> startActivity(new Intent(this, MuseusActivity.class)));
 
         Button btnBotiga = findViewById(R.id.btnBotiga);
         Button btnInventari = findViewById(R.id.btnInventari);

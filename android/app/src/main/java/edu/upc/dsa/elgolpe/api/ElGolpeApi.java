@@ -10,6 +10,7 @@ import edu.upc.dsa.elgolpe.models.EliminarCuentaRequest;
 import edu.upc.dsa.elgolpe.models.Estadisticas;
 import edu.upc.dsa.elgolpe.models.InventarioItem;
 import edu.upc.dsa.elgolpe.models.LoginRequest;
+import edu.upc.dsa.elgolpe.models.Museo;
 import edu.upc.dsa.elgolpe.models.Objeto;
 import edu.upc.dsa.elgolpe.models.PartidaHistorial;
 import edu.upc.dsa.elgolpe.models.RegistroRequest;
@@ -68,4 +69,14 @@ public interface ElGolpeApi {
      */
     @POST("usuarios/{id}/devoluciones")
     Call<DevolucionRespuesta> retornar(@Path("id") int usuarioId, @Body DevolucionRequest body);
+
+    // ---------- Museus ----------
+
+    /** 200 llista de museus, sense el mapa (pot ser buida) */
+    @GET("museos")
+    Call<List<Museo>> getMuseos();
+
+    /** 200 museu amb la mida i el mapa · 404 no existeix el museu */
+    @GET("museos/{id}")
+    Call<Museo> getMuseo(@Path("id") int museoId);
 }

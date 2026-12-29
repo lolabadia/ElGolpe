@@ -53,6 +53,18 @@
             android:parentActivityName=".MainActivity" />
 
         <activity
+            android:name=".museus.MuseusActivity"
+            android:screenOrientation="portrait"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".museus.MuseuActivity"
+            android:screenOrientation="portrait"
+            android:exported="false"
+            android:parentActivityName=".museus.MuseusActivity" />
+
+        <activity
             android:name=".PerfilActivity"
             android:screenOrientation="portrait"
             android:exported="false"
