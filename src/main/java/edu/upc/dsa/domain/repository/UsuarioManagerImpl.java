@@ -4,6 +4,7 @@ import edu.upc.dsa.domain.models.Compra;
 import edu.upc.dsa.domain.models.EntradaInventario;
 import edu.upc.dsa.domain.models.Partida;
 import edu.upc.dsa.domain.models.Usuario;
+import edu.upc.dsa.dto.RankingMonedasTO;
 import edu.upc.dsa.exceptions.CredencialesIncorrectas;
 import edu.upc.dsa.exceptions.UsuarioNoEncontrado;
 import edu.upc.dsa.exceptions.UsuarioYaExiste;
@@ -13,7 +14,9 @@ import edu.upc.dsa.orm.Session;
 import edu.upc.dsa.util.Cifrado;
 import org.apache.log4j.Logger;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 /**
  * Logica de usuarios. No escribe SQL: todo el acceso a la base de datos pasa por la capa ORM (paquete orm).
@@ -102,6 +105,26 @@ public class UsuarioManagerImpl implements UsuarioManager {
                 throw e;
             }
             logger.info("usuario eliminado: " + u.getNombre());
+        }
+    }
+
+    @Override
+    public List<RankingMonedasTO> getRankingMonedas(int limite) {
+        logger.info("getRankingMonedas limite " + limite);
+        try (Session session = FactorySession.abrir()) {
+            List<Usuario> usuarios = new ArrayList<>(session.listar(Usuario.class));
+            // mas monedas primero; a igualdad, el usuario mas antiguo
+            usuarios.sort((a, b) -> {
+                if (a.getMonedas() != b.getMonedas()) return Integer.compare(b.getMonedas(), a.getMonedas());
+                return Integer.compare(a.getId(), b.getId());
+            });
+
+            List<RankingMonedasTO> ranking = new ArrayList<>();
+            for (Usuario u : usuarios) {
+                if (ranking.size() >= limite) break;
+                ranking.add(new RankingMonedasTO(ranking.size() + 1, u.getNombre(), u.getMonedas()));
+            }
+            return ranking;
         }
     }
 

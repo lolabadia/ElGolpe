@@ -4,18 +4,33 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import edu.upc.dsa.elgolpe.botiga.BotigaActivity;
 import edu.upc.dsa.elgolpe.botiga.InventariActivity;
+import edu.upc.dsa.elgolpe.museus.MuseusActivity;
 
 /**
- * Pantalla després del login: mostra l'usuari i les monedes i porta a la botiga, a l'inventari i al perfil.
+ * Pantalla després del login: mostra l'usuari i les monedes i porta al joc, als museus, a la botiga, a l'inventari i al perfil.
  */
 public class MainActivity extends AppCompatActivity {
 
+    // L'activitat del joc. Va pel nom perquè, si no s'ha exportat el joc, la classe no existeix
+    private static final String ACTIVITAT_JOC = "com.unity3d.player.UnityPlayerGameActivity";
+
     private SessionManager sessio;
+
+    // En sortir del joc, Unity retorna les monedes que té ara l'usuari (onResume les mostra)
+    private final ActivityResultLauncher<Intent> joc = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), resultat -> {
+                if (resultat.getResultCode() == RESULT_OK && resultat.getData() != null) {
+                    sessio.setMonedas(resultat.getData().getIntExtra("monedas", sessio.getMonedas()));
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,6 +43,12 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_main);
+
+        Button btnJugar = findViewById(R.id.btnJugar);
+        btnJugar.setOnClickListener(v -> jugar());
+
+        Button btnMuseus = findViewById(R.id.btnMuseus);
+        btnMuseus.setOnClickListener(v -> startActivity(new Intent(this, MuseusActivity.class)));
 
         Button btnBotiga = findViewById(R.id.btnBotiga);
         Button btnInventari = findViewById(R.id.btnInventari);
@@ -57,6 +78,22 @@ public class MainActivity extends AppCompatActivity {
         TextView tvMonedes = findViewById(R.id.tvMonedes);
         tvSalutacio.setText(getString(R.string.main_salutacio, sessio.getNombre()));
         tvMonedes.setText(getString(R.string.main_monedes, sessio.getMonedas()));
+    }
+
+    /** Obre el joc de Unity amb l'usuari de la sessió, així no torna a demanar el login. */
+    private void jugar() {
+        try {
+            Class.forName(ACTIVITAT_JOC, false, getClassLoader()); // false: només mira si existeix
+        } catch (ClassNotFoundException e) {
+            Toast.makeText(this, R.string.main_falta_joc, Toast.LENGTH_LONG).show();
+            return;
+        }
+        Intent intent = new Intent();
+        intent.setClassName(this, ACTIVITAT_JOC);
+        intent.putExtra("id", sessio.getUsuarioId());
+        intent.putExtra("nombre", sessio.getNombre());
+        intent.putExtra("monedas", sessio.getMonedas());
+        joc.launch(intent);
     }
 
     private void tornarAlLogin() {

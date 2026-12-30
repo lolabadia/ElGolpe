@@ -11,7 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -60,7 +60,8 @@ public class SessionImpl implements Session {
         try (PreparedStatement ps = conexion.prepareStatement(sql)) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? leerFila(clase, rs) : null;
+                if (rs.next()) return leerFila(clase, rs);
+                return null;
             }
         } catch (SQLException e) {
             throw error(sql, e);
@@ -69,7 +70,7 @@ public class SessionImpl implements Session {
 
     @Override
     public <T> List<T> listar(Class<T> clase) {
-        return buscar(clase, Collections.<String, Object>emptyMap());
+        return buscar(clase, new HashMap<>());
     }
 
     @Override
@@ -77,7 +78,7 @@ public class SessionImpl implements Session {
         List<String> columnas = new ArrayList<>();
         List<Object> valores = new ArrayList<>();
         for (Map.Entry<String, Object> e : filtros.entrySet()) {
-            // campo() falla si el nombre no es un atributo de la clase: nada de texto libre dentro del SQL
+            // campo() falla si la clase no tiene ese atributo
             columnas.add(ObjectHelper.campo(clase, e.getKey()).getName());
             valores.add(ObjectHelper.aBD(e.getValue()));
         }
@@ -97,8 +98,11 @@ public class SessionImpl implements Session {
 
     @Override
     public <T> T buscarUno(Class<T> clase, String campo, Object valor) {
-        List<T> lista = buscar(clase, Collections.singletonMap(campo, valor));
-        return lista.isEmpty() ? null : lista.get(0);
+        Map<String, Object> filtros = new HashMap<>();
+        filtros.put(campo, valor);
+        List<T> lista = buscar(clase, filtros);
+        if (lista.isEmpty()) return null;
+        return lista.get(0);
     }
 
     @Override

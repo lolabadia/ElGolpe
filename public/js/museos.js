@@ -31,7 +31,10 @@ async function cargarMuseos() {
     }
 }
 
-// Dibuja el mapa: cada casilla es un cuadrado; encima se pone la G/C de los vigilantes.
+// Dibuja el mapa. Cada fila trae las casillas separadas por espacios, con el formato del juego:
+// # pared, . suelo, B caja, E entrada, S salida, O obra, D puerta,
+// L cuadro de luz, P puerta eléctrica,
+// G1,1 G1,2... camino del guardia 1 y C1,1 la camara 1 (C1,2... hacia donde mira).
 function dibujarMapa(museo) {
     const mapa = document.getElementById("mapa");
     mapa.innerHTML = "";
@@ -40,32 +43,30 @@ function dibujarMapa(museo) {
         return;
     }
 
-    const vigilantes = {};
-    museo.vigilantes.forEach(function (v) {
-        vigilantes[v.x + "," + v.y] = v.tipo === "GUARDIA" ? "G" : "C";
-    });
-
-    const colores = { "#": "#333", ".": "#eee", "E": "#9f9", "O": "#fd5" };
+    const colores = { "#": "#333", ".": "#eee", "B": "#b5835a", "E": "#9f9", "S": "#9cf", "O": "#fd5", "D": "#8b4513", "L": "#ff0", "P": "#36c" };
     const tabla = document.createElement("div");
     tabla.style.display = "inline-block";
     museo.mapa.forEach(function (fila, y) {
         const divFila = document.createElement("div");
         divFila.style.height = TAM + "px";
         divFila.style.whiteSpace = "nowrap";
-        for (let x = 0; x < fila.length; x++) {
+        fila.split(" ").forEach(function (casilla) {
             const celda = document.createElement("span");
-            const vig = vigilantes[x + "," + y];
             celda.style.cssText = "display:inline-block;width:" + TAM + "px;height:" + TAM + "px;" +
-                "line-height:" + TAM + "px;text-align:center;font:bold 14px monospace;";
-            celda.style.background = colores[fila[x]] || "#eee";
-            if (vig) {
-                celda.textContent = vig;
-                celda.style.color = vig === "G" ? "red" : "purple";
-            } else if (fila[x] === "E" || fila[x] === "O") {
-                celda.textContent = fila[x];
+                "line-height:" + TAM + "px;text-align:center;font:bold 12px monospace;";
+            celda.style.background = colores[casilla] || "#eee";
+            if (casilla.indexOf(",") > 0) {
+                // casilla de un vigilante: en la primera se pone su nombre (G1, C1) y el resto se colorea
+                const partes = casilla.split(",");
+                const esGuardia = partes[0][0] === "G";
+                celda.style.background = esGuardia ? "#fcc" : "#e5d4f2";
+                celda.style.color = esGuardia ? "red" : "purple";
+                if (partes[1] === "1") celda.textContent = partes[0];
+            } else if (casilla === "E" || casilla === "S" || casilla === "O") {
+                celda.textContent = casilla;
             }
             divFila.appendChild(celda);
-        }
+        });
         tabla.appendChild(divFila);
     });
     mapa.appendChild(tabla);
@@ -79,12 +80,11 @@ function ponerVigilantes(museo) {
         fila.innerHTML =
             "<td>" + (v.tipo === "GUARDIA" ? "Guardia" : "Cámara") + "</td>" +
             "<td>" + v.x + ", " + v.y + "</td>" +
-            "<td>" + v.direccion + "</td>" +
-            "<td>" + (v.ruta ? v.ruta : "fija") + "</td>";
+            "<td>" + v.ruta + "</td>";
         tabla.appendChild(fila);
     });
     if (museo.vigilantes.length === 0) {
-        tabla.innerHTML = "<tr><td colspan='4'>Sin vigilantes.</td></tr>";
+        tabla.innerHTML = "<tr><td colspan='3'>Sin vigilantes.</td></tr>";
     }
 }
 

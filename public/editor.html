@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="css/estilo.css">
+    <title>El Golpe - Editor de mapas</title>
+    <script src="js/api.js" defer></script>
+    <script src="js/editor.js" defer></script>
+</head>
+<body>
+<header class="cabecera">
+    <a class="logo" href="index.html">EL GOLPE</a>
+    <nav>
+        <a href="museos.html">Museos</a>
+        <a href="tienda.html">Tienda</a>
+        <a href="login.html">Iniciar sesión</a>
+    </nav>
+</header>
+<main>
+<h1>Editor de mapas</h1>
+
+<p>
+    Museo: <select id="museo"></select>
+    Herramienta:
+    <select id="herramienta">
+        <option value="#">Pared</option>
+        <option value=".">Suelo</option>
+        <option value="B">Caja</option>
+        <option value="D">Puerta</option>
+        <option value="L">Cuadro de luz</option>
+        <option value="P">Puerta eléctrica</option>
+        <option value="E">Entrada</option>
+        <option value="S">Salida</option>
+        <option value="O">Obra</option>
+        <option value="G">Guardia</option>
+        <option value="C">Cámara</option>
+    </select>
+    Número (guardia y cámara):
+    <select id="numero">
+        <option>1</option>
+        <option>2</option>
+        <option>3</option>
+        <option>4</option>
+    </select>
+</p>
+<p>Haz clic en una casilla para pintarla. Con guardia o cámara, cada clic añade la casilla siguiente del camino
+    (la cámara está en la 1 y mira hacia las demás).</p>
+
+<div id="mapa"></div>
+<p><button id="guardar">Guardar</button></p>
+<p id="mensaje"></p>
+
+<h2>Para compartir</h2>
+<p>Las filas como en esquema.sql:</p>
+<textarea id="texto" rows="16" cols="70" readonly></textarea>
+</main>
+</body>
+</html>

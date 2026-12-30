@@ -9,6 +9,7 @@ import edu.upc.dsa.domain.repository.TiendaManager;
 import edu.upc.dsa.domain.repository.TiendaManagerImpl;
 import edu.upc.dsa.domain.repository.UsuarioManager;
 import edu.upc.dsa.domain.repository.UsuarioManagerImpl;
+import edu.upc.dsa.dto.EstadisticasTO;
 import edu.upc.dsa.dto.HistorialPartidaTO;
 import edu.upc.dsa.dto.RankingTO;
 import edu.upc.dsa.exceptions.MuseoNoEncontrado;
@@ -162,6 +163,23 @@ public class PartidaManagerImplTest {
         Assert.assertEquals(10, h.get(1).getFecha().length());
 
         Assert.assertThrows(UsuarioNoEncontrado.class, () -> pm.getHistorial(99));
+    }
+
+    @Test
+    public void testEstadisticas() throws Exception {
+        // sin partidas
+        EstadisticasTO e = pm.getEstadisticas(vera.getId());
+        Assert.assertEquals(0, e.getJugadas());
+        Assert.assertEquals(0, e.getGanadas());
+
+        // una ganada y una perdida
+        pm.registrarPartida(vera.getId(), 1, true, 100, sinObjetos);
+        pm.registrarPartida(vera.getId(), 1, false, 50, sinObjetos);
+        e = pm.getEstadisticas(vera.getId());
+        Assert.assertEquals(2, e.getJugadas());
+        Assert.assertEquals(1, e.getGanadas());
+
+        Assert.assertThrows(UsuarioNoEncontrado.class, () -> pm.getEstadisticas(99));
     }
 
     @Test

@@ -4,15 +4,19 @@ import edu.upc.dsa.domain.models.Museo;
 import edu.upc.dsa.domain.models.Vigilante;
 import edu.upc.dsa.domain.repository.MuseoManager;
 import edu.upc.dsa.domain.repository.MuseoManagerImpl;
+import edu.upc.dsa.dto.MapaTO;
 import edu.upc.dsa.dto.MuseoDetalleTO;
 import edu.upc.dsa.dto.MuseoResumenTO;
+import edu.upc.dsa.exceptions.MapaNoValido;
 import edu.upc.dsa.exceptions.MuseoNoEncontrado;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 
+import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
@@ -62,5 +66,31 @@ public class MuseosService {
         } catch (MuseoNoEncontrado e) {
             return Response.status(404).build();
         }
+    }
+
+    @PUT
+    @Path("/{id}/mapa")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.TEXT_PLAIN)
+    @ApiOperation(value = "Cambiar el mapa de un museo (editor de mapas)")
+    @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "Mapa guardado"),
+            @ApiResponse(code = 400, message = "El mapa no tiene el tamano del museo o tiene algun error"),
+            @ApiResponse(code = 404, message = "No existe el museo")
+    })
+    public Response guardarMapa(@PathParam("id") int id, MapaTO m) {
+        if (m == null || m.getFilas() == null) return error400("Falta el mapa");
+        try {
+            mm.guardarMapa(id, m.getFilas());
+            return Response.status(200).build();
+        } catch (MuseoNoEncontrado e) {
+            return Response.status(404).build();
+        } catch (MapaNoValido e) {
+            return error400(e.getMessage());
+        }
+    }
+
+    private Response error400(String motivo) {
+        return Response.status(400).entity(motivo).type(MediaType.TEXT_PLAIN + ";charset=UTF-8").build();
     }
 }

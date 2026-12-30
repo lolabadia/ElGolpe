@@ -6,6 +6,7 @@ import edu.upc.dsa.domain.repository.TiendaManager;
 import edu.upc.dsa.domain.repository.TiendaManagerImpl;
 import edu.upc.dsa.domain.repository.UsuarioManager;
 import edu.upc.dsa.domain.repository.UsuarioManagerImpl;
+import edu.upc.dsa.dto.RankingMonedasTO;
 import edu.upc.dsa.exceptions.CredencialesIncorrectas;
 import edu.upc.dsa.exceptions.UsuarioNoEncontrado;
 import edu.upc.dsa.exceptions.UsuarioYaExiste;
@@ -16,6 +17,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.util.HashMap;
+import java.util.List;
 
 public class UsuarioManagerImplTest {
     UsuarioManager um;
@@ -97,5 +99,25 @@ public class UsuarioManagerImplTest {
         Assert.assertThrows(UsuarioNoEncontrado.class, () -> um.eliminar(99, "1234"));
         // con la contraseña mal no se borra nada
         Assert.assertEquals(1, um.numUsuarios());
+    }
+
+    @Test
+    public void testRankingMonedas() throws Exception {
+        Usuario nico = um.registrar("nico", "nico@mail.com", "abcd");
+        um.registrar("ana", "ana@mail.com", "abcd");
+        // nico se gasta monedas en la tienda, vera y ana se quedan con 100
+        TiendaManagerImpl.getInstance().comprar(nico.getId(), 1, 1);
+
+        List<RankingMonedasTO> ranking = um.getRankingMonedas(10);
+        Assert.assertEquals(3, ranking.size());
+        // empate a 100: primero el usuario mas antiguo
+        Assert.assertEquals("vera", ranking.get(0).getNombre());
+        Assert.assertEquals(1, ranking.get(0).getPosicion());
+        Assert.assertEquals(100, ranking.get(0).getMonedas());
+        Assert.assertEquals("ana", ranking.get(1).getNombre());
+        Assert.assertEquals("nico", ranking.get(2).getNombre());
+        Assert.assertTrue(ranking.get(2).getMonedas() < 100);
+
+        Assert.assertEquals(1, um.getRankingMonedas(1).size());
     }
 }

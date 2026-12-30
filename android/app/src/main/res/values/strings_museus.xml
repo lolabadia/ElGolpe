@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Llista de museus (issue #49) -->
+    <string name="main_anar_museus">Museus</string>
+    <string name="museus_titol">Museus</string>
+    <string name="museus_buit">Encara no hi ha cap museu</string>
+    <string name="museu_dificultat">Dificultat: %1$s</string>
+    <string name="museu_obra">Obra: %1$s</string>
+    <string name="museu_recompensa">Recompensa: %1$d monedes</string>
+    <string name="museu_mida">Mida: %1$d × %2$d</string>
+
+    <!-- Detall i mapa (issue #59) -->
+    <string name="museu_no_existeix">Aquest museu ja no existeix</string>
+    <string name="museu_sense_mapa">Aquest museu encara no té mapa.</string>
+    <string name="museu_llegenda">E entrada · S sortida · O obra · marró: caixes i portes\nVermell: camí dels guardes (G) · Lila: càmeres (C) i on miren</string>
+</resources>

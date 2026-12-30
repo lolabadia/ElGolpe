@@ -4,6 +4,7 @@ import edu.upc.dsa.domain.models.EntradaInventario;
 import edu.upc.dsa.domain.models.Museo;
 import edu.upc.dsa.domain.models.Partida;
 import edu.upc.dsa.domain.models.Usuario;
+import edu.upc.dsa.dto.EstadisticasTO;
 import edu.upc.dsa.dto.HistorialPartidaTO;
 import edu.upc.dsa.dto.RankingTO;
 import edu.upc.dsa.exceptions.MuseoNoEncontrado;
@@ -187,6 +188,25 @@ public class PartidaManagerImpl implements PartidaManager {
             for (Partida p : partidas) historial.add(new HistorialPartidaTO(p, nombresMuseo.get(p.getMuseoId())));
             logger.info("getHistorial retorna " + historial.size() + " partidas");
             return historial;
+        }
+    }
+
+    @Override
+    public EstadisticasTO getEstadisticas(int usuarioId) throws UsuarioNoEncontrado {
+        logger.info("getEstadisticas usuario " + usuarioId);
+        try (Session session = FactorySession.abrir()) {
+            if (session.obtener(Usuario.class, usuarioId) == null) {
+                logger.error("no existe el usuario " + usuarioId);
+                throw new UsuarioNoEncontrado();
+            }
+            List<Partida> partidas = session.buscar(Partida.class,
+                    Collections.<String, Object>singletonMap("usuarioId", usuarioId));
+            int ganadas = 0;
+            for (Partida p : partidas) {
+                if (p.isExito()) ganadas++;
+            }
+            logger.info("getEstadisticas retorna " + partidas.size() + " jugadas y " + ganadas + " ganadas");
+            return new EstadisticasTO(partidas.size(), ganadas);
         }
     }
 

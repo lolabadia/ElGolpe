@@ -75,6 +75,14 @@ Necesitan la base `elgolpe_test` (paso 2). Cada test deja las tablas como estaba
 ### 6. App Android
 Abre la carpeta `android/` con Android Studio y ejecútala en un emulador. La app llama a `http://10.0.2.2:8080/`, que desde el emulador es el `localhost` del ordenador. Más detalles en [`android/README.md`](android/README.md).
 
+### 7. El juego dentro de la app (Unity as a Library)
+El juego se incluye en la app como el módulo `unityLibrary`. La carpeta `unity/Export` no está en git: cada uno exporta la suya.
+1. Abre `unity/` con Unity 6000.7.0f1 y el módulo de Android. En *File → Build Profiles → Android*, marca **Export Project**, pulsa *Export* y elige la carpeta `unity/Export`. La arquitectura es **ARM64** (*Player Settings → Other Settings*).
+2. Compila la app desde Android Studio, o con `gradlew assembleDebug` dentro de `android/`. La primera vez tarda unos minutos.
+3. Si cambias algo en Unity, vuelve a exportar y a compilar. No edites nada dentro de `unity/Export`, se sobrescribe.
+
+Sin `unity/Export` la app compila igual, pero el botón «Jugar» avisa de que falta el juego.
+
 ## API REST
 
 Todas las rutas cuelgan de `/dsaApp/elgolpe`. En Swagger se pueden probar todas.

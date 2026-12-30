@@ -1,9 +1,12 @@
 package edu.upc.dsa.domain.repository;
 
 import edu.upc.dsa.domain.models.Usuario;
+import edu.upc.dsa.dto.RankingMonedasTO;
 import edu.upc.dsa.exceptions.CredencialesIncorrectas;
 import edu.upc.dsa.exceptions.UsuarioNoEncontrado;
 import edu.upc.dsa.exceptions.UsuarioYaExiste;
+
+import java.util.List;
 
 public interface UsuarioManager {
 
@@ -17,6 +20,11 @@ public interface UsuarioManager {
      * Borra la cuenta y todo lo suyo (inventario, compras y partidas). Pide la contraseña para confirmar.
      */
     void eliminar(int id, String password) throws UsuarioNoEncontrado, CredencialesIncorrectas;
+
+    /**
+     * Usuarios ordenados por monedas, el que mas tiene primero.
+     */
+    List<RankingMonedasTO> getRankingMonedas(int limite);
 
     int numUsuarios();
 

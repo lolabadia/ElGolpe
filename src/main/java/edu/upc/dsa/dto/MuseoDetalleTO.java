@@ -2,14 +2,14 @@ package edu.upc.dsa.dto;
 
 import edu.upc.dsa.domain.models.Museo;
 import edu.upc.dsa.domain.models.Vigilante;
+import edu.upc.dsa.util.Mapa;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Un museo entero. El mapa va como lista de filas (una String por fila, "alto" filas de "ancho" caracteres):
- *   #  pared      .  suelo      E  entrada (donde empieza el jugador)      O  la obra que hay que robar
- * Los vigilantes van aparte, con su posicion (x = columna, y = fila, desde 0 arriba a la izquierda).
+ * Un museo entero. El mapa va como lista de filas con el formato del juego (ver util/Mapa):
+ * "alto" filas de "ancho" casillas separadas por un espacio, por ejemplo "# E . G1,1 . #".
+ * Los vigilantes se sacan del propio mapa y van tambien aparte, con su posicion y su ruta.
  */
 public class MuseoDetalleTO {
     private int id;
@@ -31,18 +31,10 @@ public class MuseoDetalleTO {
         this.dificultad = m.getDificultad();
         this.ancho = m.getAncho();
         this.alto = m.getAlto();
-        this.mapa = filas(m.getMapa());
+        this.mapa = new Mapa(m.getMapa()).getFilas();
         this.recompensa = m.getRecompensa();
         this.nombreObra = m.getNombreObra();
         this.vigilantes = vigilantes;
-    }
-
-    /** El mapa se guarda en la BD como un solo texto con saltos de linea; aqui se parte en filas. */
-    static List<String> filas(String mapa) {
-        List<String> filas = new ArrayList<>();
-        if (mapa == null || mapa.trim().isEmpty()) return filas;
-        for (String fila : mapa.split("\r?\n")) filas.add(fila);
-        return filas;
     }
 
     public int getId() {
