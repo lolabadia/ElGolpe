@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="css/estilo.css">
+    <title>El Golpe - Ránking</title>
+    <script src="js/api.js" defer></script>
+    <script src="js/ranking.js" defer></script>
+</head>
+<body>
+<header class="cabecera">
+    <a class="logo" href="index.html">EL GOLPE</a>
+    <nav>
+        <a href="museos.html">Museos</a>
+        <a href="ranking.html">Ránking</a>
+        <a href="tienda.html">Tienda</a>
+        <a href="login.html">Iniciar sesión</a>
+    </nav>
+</header>
+<main>
+<h1>Ránking</h1>
+
+<h2>Por museos completados</h2>
+<p>Gana quien ha robado en más museos distintos. Si hay empate, el que ha tardado menos en total.</p>
+<table>
+    <thead>
+    <tr><th>#</th><th>Jugador</th><th>Museos</th><th>Tiempo total</th></tr>
+    </thead>
+    <tbody id="tablaMuseos"></tbody>
+</table>
+
+<h2>Por monedas</h2>
+<table>
+    <thead>
+    <tr><th>#</th><th>Jugador</th><th>Monedas</th></tr>
+    </thead>
+    <tbody id="tablaMonedas"></tbody>
+</table>
+
+<p id="mensaje"></p>
+</main>
+</body>
+</html>
