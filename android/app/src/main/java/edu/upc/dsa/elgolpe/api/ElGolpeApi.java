@@ -65,7 +65,6 @@ public interface ElGolpeApi {
     /**
      * 201 devolució feta · 400 quantitat no vàlida · 404 no existeix l'usuari o l'objecte
      * · 409 no té prou unitats d'aquest objecte.
-     * ATENCIÓ: aquesta ruta encara s'ha d'implementar al servidor.
      */
     @POST("usuarios/{id}/devoluciones")
     Call<DevolucionRespuesta> retornar(@Path("id") int usuarioId, @Body DevolucionRequest body);
