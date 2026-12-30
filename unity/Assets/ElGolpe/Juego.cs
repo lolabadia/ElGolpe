@@ -40,14 +40,18 @@ public class Juego : MonoBehaviour
 
     Museo[] museos;
     Museo museo; // el que se esta jugando
+    Mapa mapa;
     float inicio; // Time.time al empezar, para el tiempo de la partida
     Text cronometro; // copia del texto del objetivo, arriba a la derecha
+    Image pantallaRoja; // se ve mientras un vigilante ve al jugador
     Jugador jugador;
     GameObject obra;
     List<Vigilante> vigilantes = new List<Vigilante>();
     bool jugando = false;
     bool robada = false;
     float sospecha = 0; // de 0 a 1, si llega a 1 te han pillado
+    float segundosLuz = 0; // los que lleva seguidos en el cuadro de luz
+    bool luzCortada = false;
     static int reintento = -1; // museo del desplegable a jugar al recargar la escena, -1 si ninguno
 
     // Objetos de la tienda (los ids son los del servidor)
@@ -146,7 +150,7 @@ public class Juego : MonoBehaviour
     void Empezar(Museo elegido)
     {
         museo = elegido;
-        Mapa mapa = new Mapa(string.Join("\n", museo.mapa));
+        mapa = new Mapa(string.Join("\n", museo.mapa));
         if (mapa.Error() != null)
         {
             Debug.LogError(mapa.Error());
@@ -165,6 +169,7 @@ public class Juego : MonoBehaviour
         hudPartida.SetActive(true);
         objetivo.text = "Roba " + museo.nombreObra;
         PonerCronometro();
+        PonerPantallaRoja();
         inicio = Time.time;
         jugando = true;
     }
@@ -187,6 +192,7 @@ public class Juego : MonoBehaviour
         if (botonMenu.activeSelf) return;
 
         LeerBotones();
+        if (!luzCortada) ActualizarLuz();
         ActualizarSospecha();
         if (jugando) cronometro.text = Tiempo(Mathf.FloorToInt(Time.time - inicio));
     }
@@ -207,6 +213,33 @@ public class Juego : MonoBehaviour
         jugador.botonSaltar = saltar.Pulsado;
     }
 
+    // Con 3 segundos seguidos en el cuadro de luz se abren las puertas electricas
+    void ActualizarLuz()
+    {
+        if (mapa.EnCuadroDeLuz(jugador.transform.position))
+        {
+            segundosLuz += Time.deltaTime;
+            objetivo.text = "Cortando la luz: " + Mathf.CeilToInt(3 - segundosLuz) + "... " + Falta();
+            if (segundosLuz >= 3)
+            {
+                luzCortada = true;
+                mapa.AbrirPuertasElectricas();
+                objetivo.text = "¡Puertas eléctricas abiertas! " + Falta();
+            }
+        }
+        else if (segundosLuz > 0) // ha salido antes de tiempo
+        {
+            segundosLuz = 0;
+            objetivo.text = Falta();
+        }
+    }
+
+    // Lo que le falta por hacer, para el texto del objetivo
+    string Falta()
+    {
+        return robada ? "Escapa por la salida" : "Roba " + museo.nombreObra;
+    }
+
     void ActualizarSospecha()
     {
         bool visto = false;
@@ -221,6 +254,7 @@ public class Juego : MonoBehaviour
             visto = false;
             tocado = false;
         }
+        pantallaRoja.enabled = visto;
 
         if (visto) sospecha += 1.2f * Time.deltaTime;
         else sospecha -= 0.4f * Time.deltaTime;
@@ -242,22 +276,20 @@ public class Juego : MonoBehaviour
         bombasUsadas++;
         sospecha = 0;
         invisibleHasta = Time.time + 3;
-        string falta = robada ? "Escapa por la salida" : "Roba " + museo.nombreObra;
-        objetivo.text = "¡Bomba de humo! (te quedan " + bombas + ") " + falta;
+        objetivo.text = "¡Bomba de humo! (te quedan " + bombas + ") " + Falta();
     }
 
     // Lo llama el jugador en una puerta bloqueada. Devuelve si tenia ganzua
     public bool UsarGanzua()
     {
-        string falta = robada ? "Escapa por la salida" : "Roba " + museo.nombreObra;
         if (ganzuas == 0)
         {
-            objetivo.text = "Necesitas una ganzúa para abrir la puerta. " + falta;
+            objetivo.text = "Necesitas una ganzúa para abrir la puerta. " + Falta();
             return false;
         }
         ganzuas--;
         ganzuasUsadas++;
-        objetivo.text = "¡Has gastado una ganzúa! (te quedan " + ganzuas + ") " + falta;
+        objetivo.text = "¡Has gastado una ganzúa! (te quedan " + ganzuas + ") " + Falta();
         return true;
     }
 
@@ -279,6 +311,7 @@ public class Juego : MonoBehaviour
     {
         int segundos = Mathf.RoundToInt(Time.time - inicio); // Time.time no avanza en pausa
         jugando = false;
+        pantallaRoja.enabled = false;
         Pausar(true);
         PonerBotonReintentar();
         cronometro.text = Tiempo(segundos); // se queda con el tiempo que se envia
@@ -331,6 +364,20 @@ public class Juego : MonoBehaviour
         rect.sizeDelta = new Vector2(150, 40);
         cronometro.alignment = TextAnchor.UpperRight;
         cronometro.text = Tiempo(0);
+    }
+
+    // Imagen roja transparente que ocupa toda la pantalla, escondida hasta que le ven
+    void PonerPantallaRoja()
+    {
+        pantallaRoja = new GameObject("PantallaRoja").AddComponent<Image>();
+        pantallaRoja.transform.SetParent(objetivo.canvas.transform, false);
+        pantallaRoja.transform.SetAsFirstSibling(); // detras de los textos y los botones
+        pantallaRoja.rectTransform.anchorMin = Vector2.zero;
+        pantallaRoja.rectTransform.anchorMax = Vector2.one;
+        pantallaRoja.rectTransform.sizeDelta = Vector2.zero;
+        pantallaRoja.color = new Color(1, 0, 0, 0.25f);
+        pantallaRoja.raycastTarget = false; // no bloquea los clics
+        pantallaRoja.enabled = false;
     }
 
     // Segundos en formato m:ss (75 -> "1:15")

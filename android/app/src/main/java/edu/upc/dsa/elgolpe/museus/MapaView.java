@@ -17,6 +17,7 @@ import java.util.TreeMap;
  * Dibuixa el mapa d'un museu (issue #59): un quadrat per casella, amb els mateixos colors que la web (museos.js).
  * Format: una fila per línia i les caselles separades per espais:
  *   #  paret   .  terra   B  caixa   E  entrada   S  sortida   O  obra   D  porta
+ *   L  quadre de llum   P  porta elèctrica
  *   G1,1 G1,2...  camí del guarda 1, en ordre
  *   C1,1 és la càmera 1 i C1,2 C1,3... les caselles cap on mira
  * El mapa ocupa tot l'ample i l'alçada surt de la proporció files / columnes.
@@ -134,6 +135,8 @@ public class MapaView extends View {
             case "S": return Color.parseColor("#99ccff");
             case "O": return Color.parseColor("#ffdd55");
             case "D": return Color.parseColor("#8b4513");
+            case "L": return Color.parseColor("#ffff00");
+            case "P": return Color.parseColor("#3366cc");
             default: return Color.parseColor("#eeeeee"); // terra i el que no es conegui
         }
     }

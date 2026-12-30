@@ -4,6 +4,7 @@ using UnityEngine;
 
 // El mapa es un texto con las casillas separadas por espacios:
 // # pared   . suelo   B caja   E entrada   S salida   O obra   D puerta
+// L cuadro de luz   P puerta electrica (se abre estando 3 segundos en las L)
 // G1,1 G1,2 G1,3...  camino del guardia 1
 // C1,1 es la camara 1 y C1,2 C1,3... hacia donde mira
 // Los pasillos tienen que ser de 2 casillas o mas
@@ -12,6 +13,7 @@ public class Mapa
     const float Lado = 0.5f; // igual que los prefabs de la pared y la caja
 
     List<string[]> filas = new List<string[]>();
+    List<GameObject> puertasElectricas = new List<GameObject>();
 
     public Mapa(string texto)
     {
@@ -102,7 +104,7 @@ public class Mapa
             foreach (string casilla in fila)
             {
                 if (casilla.Contains(",")) numeros++;
-                else if (casilla.Length != 1 || !"#.BESOD".Contains(casilla)) return true;
+                else if (casilla.Length != 1 || !"#.BESODLP".Contains(casilla)) return true;
             }
         }
 
@@ -132,10 +134,39 @@ public class Mapa
             puerta.AddComponent<Puerta>();
             foreach (Renderer r in puerta.GetComponentsInChildren<Renderer>()) r.material.color = new Color(0.55f, 0.3f, 0.1f); // marron
         }
+        // No llevan el script Puerta: asi no se abren con la E ni con ganzua
+        foreach (Vector2Int casilla in Buscar("P"))
+        {
+            GameObject puerta = GameObject.Instantiate(pared, Posicion(casilla), Quaternion.identity);
+            foreach (Renderer r in puerta.GetComponentsInChildren<Renderer>()) r.material.color = new Color(0.2f, 0.4f, 0.8f); // azul
+            puertasElectricas.Add(puerta);
+        }
+        // Copia el suelo del ancho de una casilla, un poco mas alto para que se vea encima
+        foreach (Vector2Int casilla in Buscar("L"))
+        {
+            Transform marca = GameObject.Instantiate(suelo, Posicion(casilla) + Vector3.down * 0.04f, Quaternion.identity);
+            marca.localScale = new Vector3(Lado, 0.1f, Lado);
+            marca.GetComponent<Renderer>().material.color = Color.yellow;
+            GameObject.Destroy(marca.GetComponent<Collider>());
+        }
         foreach (Vector2Int casilla in Buscar("B"))
         {
             GameObject.Instantiate(caja, Posicion(casilla), Quaternion.identity);
         }
+    }
+
+    // Si esa posicion esta sobre una casilla L
+    public bool EnCuadroDeLuz(Vector3 posicion)
+    {
+        int x = Mathf.RoundToInt(posicion.x / Lado);
+        int y = Mathf.RoundToInt(-posicion.z / Lado);
+        return Buscar("L").Contains(new Vector2Int(x, y));
+    }
+
+    // Quita las puertas P, ya no se vuelven a cerrar
+    public void AbrirPuertasElectricas()
+    {
+        foreach (GameObject puerta in puertasElectricas) puerta.SetActive(false);
     }
 
     public static Vector3 Posicion(Vector2Int casilla)

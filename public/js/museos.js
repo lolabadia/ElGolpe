@@ -33,6 +33,7 @@ async function cargarMuseos() {
 
 // Dibuja el mapa. Cada fila trae las casillas separadas por espacios, con el formato del juego:
 // # pared, . suelo, B caja, E entrada, S salida, O obra, D puerta,
+// L cuadro de luz, P puerta eléctrica,
 // G1,1 G1,2... camino del guardia 1 y C1,1 la camara 1 (C1,2... hacia donde mira).
 function dibujarMapa(museo) {
     const mapa = document.getElementById("mapa");
@@ -42,7 +43,7 @@ function dibujarMapa(museo) {
         return;
     }
 
-    const colores = { "#": "#333", ".": "#eee", "B": "#b5835a", "E": "#9f9", "S": "#9cf", "O": "#fd5", "D": "#8b4513" };
+    const colores = { "#": "#333", ".": "#eee", "B": "#b5835a", "E": "#9f9", "S": "#9cf", "O": "#fd5", "D": "#8b4513", "L": "#ff0", "P": "#36c" };
     const tabla = document.createElement("div");
     tabla.style.display = "inline-block";
     museo.mapa.forEach(function (fila, y) {

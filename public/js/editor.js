@@ -1,8 +1,8 @@
 // Editor de mapas (issue #61): se pinta haciendo clic y se guarda con PUT /museos/{id}/mapa.
-// Las casillas tienen el mismo texto que en el mapa: "#", ".", "B", "D", "E", "S", "O", "G1,2", "C1,1"...
+// Las casillas tienen el mismo texto que en el mapa: "#", ".", "B", "D", "L", "P", "E", "S", "O", "G1,2", "C1,1"...
 
 const TAM = 28; // tamaño de cada casilla, en píxeles
-const colores = { "#": "#333", ".": "#eee", "B": "#b5835a", "E": "#9f9", "S": "#9cf", "O": "#fd5", "D": "#8b4513" };
+const colores = { "#": "#333", ".": "#eee", "B": "#b5835a", "E": "#9f9", "S": "#9cf", "O": "#fd5", "D": "#8b4513", "L": "#ff0", "P": "#36c" };
 
 let museoId = 0;
 let casillas = []; // casillas[y][x]

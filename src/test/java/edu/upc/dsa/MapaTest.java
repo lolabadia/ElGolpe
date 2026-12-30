@@ -47,6 +47,14 @@ public class MapaTest {
     }
 
     @Test
+    public void testCuadroDeLuzYPuertaElectrica() {
+        Mapa m = new Mapa("# # # # #\n# E P O #\n# S L L #\n# # # # #");
+        Assert.assertNull(m.error());
+        Assert.assertEquals(1, m.buscar("P").size());
+        Assert.assertEquals(2, m.buscar("L").size());
+    }
+
+    @Test
     public void testMapaVacio() {
         Assert.assertTrue(new Mapa(null).estaVacio());
         Assert.assertTrue(new Mapa("").getFilas().isEmpty());
