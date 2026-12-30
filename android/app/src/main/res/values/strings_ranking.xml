@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Rànquing (issue #50) -->
+    <string name="main_anar_ranking">Rànquing</string>
+    <string name="ranking_titol">Rànquing</string>
+    <string name="ranking_museus">Museus</string>
+    <string name="ranking_monedes">Monedes</string>
+    <string name="ranking_per_museus">Per museus completats (amb empat, menys temps)</string>
+    <string name="ranking_per_monedes">Per monedes</string>
+    <string name="ranking_buit">Encara no hi ha ningú al rànquing</string>
+    <string name="ranking_posicio">%1$d.</string>
+    <string name="ranking_valor_museus">%1$d museus · %2$s</string>
+    <string name="ranking_valor_monedes">%1$d monedes</string>
+</resources>

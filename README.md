@@ -101,6 +101,7 @@ Todas las rutas cuelgan de `/dsaApp/elgolpe`. En Swagger se pueden probar todas.
 | POST | `/usuarios/{id}/partidas` | Guardar el resultado de una partida (suma la recompensa si se gana) | 201 · 400 · 403 nivel bloqueado · 404 · 409 |
 | GET | `/usuarios/{id}/partidas` | Historial de partidas, la más reciente primero | 200 · 404 |
 | GET | `/ranking?limite=10` | Ránking por museos completados y tiempo | 200 · 400 |
+| GET | `/ranking/monedas?limite=10` | Ránking por monedas | 200 · 400 |
 
 ## Base de datos
 
@@ -155,14 +156,13 @@ La usan `UsuarioManagerImpl`, `MuseoManagerImpl` y `PartidaManagerImpl`. `Tienda
 - **Tienda**: catálogo, compra, inventario y devolución de objetos (web y Android).
 - **Museos**: lista y detalle con mapa en la web.
 - **Partidas**: guardar el resultado, recompensa en monedas, niveles en orden (el servidor no deja guardar un nivel bloqueado) e historial en el perfil de Android.
-- **Ránking**: disponible en la API.
+- **Ránking**: por museos completados y por monedas, en la API, en la web (`ranking.html`) y en Android (#50).
 - **Android**: splash, sesión guardada, barra de progreso en las peticiones, perfil con avatar (Glide), historial de partidas y eliminar cuenta.
 - **Web**: estilo común, formularios validados y páginas protegidas sin login.
 - **Tests**: 48 tests JUnit (managers, ORM, validación y cifrado) contra `elgolpe_test`.
 
 ### Pendiente
 - Juego en Unity: primera versión jugable (#41).
-- Ránking en Android y en la web (#50).
 - Lista de museos y detalle en Android (#49).
 - `TiendaManager` sobre el ORM, sin SQL fuera del ORM (#23, #39).
 - Despliegue en producción en dsa3 (#29): preparado en [`DESPLIEGUE.md`](DESPLIEGUE.md), sin probar en la máquina real.
