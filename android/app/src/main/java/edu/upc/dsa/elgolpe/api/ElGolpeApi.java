@@ -7,9 +7,11 @@ import edu.upc.dsa.elgolpe.models.CompraRespuesta;
 import edu.upc.dsa.elgolpe.models.DevolucionRequest;
 import edu.upc.dsa.elgolpe.models.DevolucionRespuesta;
 import edu.upc.dsa.elgolpe.models.EliminarCuentaRequest;
+import edu.upc.dsa.elgolpe.models.Estadisticas;
 import edu.upc.dsa.elgolpe.models.Faq;
 import edu.upc.dsa.elgolpe.models.InventarioItem;
 import edu.upc.dsa.elgolpe.models.LoginRequest;
+import edu.upc.dsa.elgolpe.models.Museo;
 import edu.upc.dsa.elgolpe.models.Objeto;
 import edu.upc.dsa.elgolpe.models.PartidaHistorial;
 import edu.upc.dsa.elgolpe.models.RegistroRequest;
@@ -43,6 +45,10 @@ public interface ElGolpeApi {
     @GET("usuarios/{id}/partidas")
     Call<List<PartidaHistorial>> getHistorial(@Path("id") int usuarioId);
 
+    /** 200 partides jugades i guanyades · 404 no existeix l'usuari */
+    @GET("usuarios/{id}/estadisticas")
+    Call<Estadisticas> getEstadisticas(@Path("id") int usuarioId);
+
     // ---------- Botiga ----------
 
     /** 200 llista d'objectes (pot ser buida) */
@@ -60,10 +66,19 @@ public interface ElGolpeApi {
     /**
      * 201 devolució feta · 400 quantitat no vàlida · 404 no existeix l'usuari o l'objecte
      * · 409 no té prou unitats d'aquest objecte.
-     * ATENCIÓ: aquesta ruta encara s'ha d'implementar al servidor.
      */
     @POST("usuarios/{id}/devoluciones")
     Call<DevolucionRespuesta> retornar(@Path("id") int usuarioId, @Body DevolucionRequest body);
+
+    // ---------- Museus ----------
+
+    /** 200 llista de museus, sense el mapa (pot ser buida) */
+    @GET("museos")
+    Call<List<Museo>> getMuseos();
+
+    /** 200 museu amb la mida i el mapa · 404 no existeix el museu */
+    @GET("museos/{id}")
+    Call<Museo> getMuseo(@Path("id") int museoId);
 
     // ---------- Minim 2 ----------
 
