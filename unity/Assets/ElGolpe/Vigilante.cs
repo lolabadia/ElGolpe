@@ -89,6 +89,8 @@ public class Vigilante : MonoBehaviour
     }
 
     // Lanza rayos en abanico y une los puntos donde chocan con triangulos
+    // Tecnica del tutorial "Field of view visualisation (E02)" de Sebastian Lague:
+    // https://www.youtube.com/watch?v=73Dc5JTCmKI
     void DibujarCono()
     {
         int rayos = 60;
