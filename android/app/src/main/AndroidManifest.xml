@@ -78,6 +78,13 @@
                 android:exported="false"
                 android:parentActivityName=".MainActivity" />
 
+        <!-- Rànquing (issue #50) -->
+        <activity
+                android:name=".ranking.RankingActivity"
+                android:screenOrientation="portrait"
+                android:exported="false"
+                android:parentActivityName=".MainActivity" />
+
         <!-- El joc de Unity (issue #79). La resta d'atributs vénen del manifest de unityLibrary.
              process: en un procés a part, perquè en sortir del joc no es tanqui l'app.
              removeAll: treu el LAUNCHER de Unity, així només hi ha una icona. -->

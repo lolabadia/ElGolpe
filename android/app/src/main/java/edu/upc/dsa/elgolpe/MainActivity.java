@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import edu.upc.dsa.elgolpe.botiga.BotigaActivity;
 import edu.upc.dsa.elgolpe.botiga.InventariActivity;
 import edu.upc.dsa.elgolpe.museus.MuseusActivity;
+import edu.upc.dsa.elgolpe.ranking.RankingActivity;
 
 /**
  * Pantalla després del login: mostra l'usuari i les monedes i porta al joc, als museus, a la botiga, a l'inventari i al perfil.
@@ -49,6 +50,9 @@ public class MainActivity extends AppCompatActivity {
 
         Button btnMuseus = findViewById(R.id.btnMuseus);
         btnMuseus.setOnClickListener(v -> startActivity(new Intent(this, MuseusActivity.class)));
+
+        Button btnRanking = findViewById(R.id.btnRanking);
+        btnRanking.setOnClickListener(v -> startActivity(new Intent(this, RankingActivity.class)));
 
         Button btnBotiga = findViewById(R.id.btnBotiga);
         Button btnInventari = findViewById(R.id.btnInventari);

@@ -14,6 +14,8 @@ import edu.upc.dsa.elgolpe.models.LoginRequest;
 import edu.upc.dsa.elgolpe.models.Museo;
 import edu.upc.dsa.elgolpe.models.Objeto;
 import edu.upc.dsa.elgolpe.models.PartidaHistorial;
+import edu.upc.dsa.elgolpe.models.Ranking;
+import edu.upc.dsa.elgolpe.models.RankingMonedas;
 import edu.upc.dsa.elgolpe.models.RegistroRequest;
 import edu.upc.dsa.elgolpe.models.Usuario;
 import retrofit2.Call;
@@ -79,6 +81,16 @@ public interface ElGolpeApi {
     /** 200 museu amb la mida i el mapa · 404 no existeix el museu */
     @GET("museos/{id}")
     Call<Museo> getMuseo(@Path("id") int museoId);
+
+    // ---------- Rànquing ----------
+
+    /** 200 rànquing per museus completats i temps (els 10 primers) */
+    @GET("ranking")
+    Call<List<Ranking>> getRanking();
+
+    /** 200 rànquing per monedes (els 10 primers) */
+    @GET("ranking/monedas")
+    Call<List<RankingMonedas>> getRankingMonedas();
 
     // ---------- Minim 2 ----------
 
