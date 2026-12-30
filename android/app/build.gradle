@@ -2,16 +2,22 @@ plugins {
     id 'com.android.application'
 }
 
+// Només hi és si s'ha exportat el joc (vegeu settings.gradle)
+def hiHaJoc = findProject(':unityLibrary') != null
+
 android {
     namespace 'edu.upc.dsa.elgolpe'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId "edu.upc.dsa.elgolpe"
-        minSdk 24
+        minSdk 26 // el mínim de Unity
         targetSdk 34
         versionCode 1
         versionName "1.0"
+
+        // Unity només porta llibreries ARM: si n'hi hagués d'altres, l'emulador no trobaria les del joc
+        if (hiHaJoc) ndk { abiFilters 'arm64-v8a' }
     }
 
     buildTypes {
@@ -24,9 +30,21 @@ android {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
     }
+
+    // El mateix que posa Unity al seu launcher: les dades del joc sense comprimir
+    androidResources {
+        noCompress '.unity3d', '.ress', '.resource', '.obb', '.bundle', '.unityexp'
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
 }
 
 dependencies {
+    if (hiHaJoc) implementation project(':unityLibrary')
+
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.recyclerview:recyclerview:1.3.2'

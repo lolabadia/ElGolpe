@@ -25,6 +25,8 @@
     <!-- Pantalla principal -->
     <string name="main_salutacio">Hola, %1$s!</string>
     <string name="main_monedes">Monedes: %1$d</string>
+    <string name="main_jugar">Jugar</string>
+    <string name="main_falta_joc">Falta el joc: cal exportar-lo des de Unity (vegeu el README)</string>
     <string name="main_pendent">Aquí hi anirà la botiga i l\'inventari.</string>
     <string name="main_tancar_sessio">Tancar sessió</string>
 

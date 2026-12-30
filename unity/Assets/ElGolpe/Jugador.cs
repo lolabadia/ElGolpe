@@ -7,7 +7,7 @@ public class Jugador : MonoBehaviour
     public float gravedad = 20f;
 
     [HideInInspector] public Juego juego;
-    [HideInInspector] public Vector2 botones; // flechas de la pantalla
+    [HideInInspector] public Vector2 botones; // joystick de la pantalla
     [HideInInspector] public bool botonSaltar;
 
     CharacterController controller;
@@ -45,14 +45,21 @@ public class Jugador : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.E)) AlternarPuertas();
     }
 
-    // Abre o cierra una puerta a menos de 1 unidad (con las de su pasillo)
-    void AlternarPuertas()
+    // Una puerta a menos de 1 unidad, o null si no hay ninguna
+    public Puerta PuertaCerca()
     {
         Puerta cerca = null;
         foreach (Puerta puerta in Puerta.puertas)
         {
             if (Vector3.Distance(transform.position, puerta.transform.position) < 1) cerca = puerta;
         }
+        return cerca;
+    }
+
+    // Abre o cierra la puerta que tiene cerca (con las de su pasillo)
+    public void AlternarPuertas()
+    {
+        Puerta cerca = PuertaCerca();
         if (cerca == null) return;
         if (cerca.bloqueada && !juego.UsarGanzua()) return; // sin ganzua no se abre
         cerca.Alternar();

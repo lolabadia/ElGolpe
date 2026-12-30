@@ -117,42 +117,30 @@ public class Mapa
         return numeros != 0;
     }
 
-    public void Construir(Transform suelo, GameObject pared, GameObject caja)
+    public void Construir(Transform suelo, GameObject pared, GameObject caja, GameObject puerta, GameObject puertaElectrica, GameObject cuadroDeLuz)
     {
         float ancho = filas[0].Length * Lado;
         float alto = filas.Count * Lado;
         suelo.localScale = new Vector3(ancho, 0.1f, alto);
         suelo.position = new Vector3((ancho - Lado) / 2, -0.05f, -(alto - Lado) / 2);
 
-        foreach (Vector2Int casilla in Buscar("#"))
+        Poner(pared, "#");
+        Poner(puerta, "D");
+        puertasElectricas = Poner(puertaElectrica, "P"); // sin el script Puerta: no se abren con la E ni con ganzua
+        Poner(cuadroDeLuz, "L");
+        Poner(caja, "B");
+    }
+
+    // Pone el prefab en todas las casillas con esa letra. Si falta el prefab no pone nada
+    List<GameObject> Poner(GameObject prefab, string letra)
+    {
+        List<GameObject> puestos = new List<GameObject>();
+        if (prefab == null) return puestos;
+        foreach (Vector2Int casilla in Buscar(letra))
         {
-            GameObject.Instantiate(pared, Posicion(casilla), Quaternion.identity);
+            puestos.Add(GameObject.Instantiate(prefab, Posicion(casilla), Quaternion.identity));
         }
-        foreach (Vector2Int casilla in Buscar("D"))
-        {
-            GameObject puerta = GameObject.Instantiate(pared, Posicion(casilla), Quaternion.identity);
-            puerta.AddComponent<Puerta>();
-            foreach (Renderer r in puerta.GetComponentsInChildren<Renderer>()) r.material.color = new Color(0.55f, 0.3f, 0.1f); // marron
-        }
-        // No llevan el script Puerta: asi no se abren con la E ni con ganzua
-        foreach (Vector2Int casilla in Buscar("P"))
-        {
-            GameObject puerta = GameObject.Instantiate(pared, Posicion(casilla), Quaternion.identity);
-            foreach (Renderer r in puerta.GetComponentsInChildren<Renderer>()) r.material.color = new Color(0.2f, 0.4f, 0.8f); // azul
-            puertasElectricas.Add(puerta);
-        }
-        // Copia el suelo del ancho de una casilla, un poco mas alto para que se vea encima
-        foreach (Vector2Int casilla in Buscar("L"))
-        {
-            Transform marca = GameObject.Instantiate(suelo, Posicion(casilla) + Vector3.down * 0.04f, Quaternion.identity);
-            marca.localScale = new Vector3(Lado, 0.1f, Lado);
-            marca.GetComponent<Renderer>().material.color = Color.yellow;
-            GameObject.Destroy(marca.GetComponent<Collider>());
-        }
-        foreach (Vector2Int casilla in Buscar("B"))
-        {
-            GameObject.Instantiate(caja, Posicion(casilla), Quaternion.identity);
-        }
+        return puestos;
     }
 
     // Si esa posicion esta sobre una casilla L

@@ -10,6 +10,9 @@ public class Juego : MonoBehaviour
     public Transform suelo;
     public GameObject pared;
     public GameObject caja;
+    public GameObject puerta;
+    public GameObject puertaElectrica;
+    public GameObject cuadroDeLuz;
     public GameObject salida;
     public GameObject obraPrefab;
 
@@ -23,11 +26,13 @@ public class Juego : MonoBehaviour
     public Text objetivo;
     public GameObject hudPartida;
     public Image barraSospecha;
-    public BotonPulsado arriba;
-    public BotonPulsado abajo;
-    public BotonPulsado izquierda;
-    public BotonPulsado derecha;
+    public Joystick joystick;
     public BotonPulsado saltar;
+    public GameObject botonPuerta; // solo sale en Android, al lado de una puerta
+    public Image pantallaRoja; // se ve mientras un vigilante ve al jugador
+    public Text cronometro;
+    public GameObject botonReintentar; // solo sale al terminar
+    public GameObject botonSalir; // solo en Android, para volver a la app
     public GameObject menu;
     public Dropdown desplegable;
     public GameObject botonMenu;
@@ -42,8 +47,6 @@ public class Juego : MonoBehaviour
     Museo museo; // el que se esta jugando
     Mapa mapa;
     float inicio; // Time.time al empezar, para el tiempo de la partida
-    Text cronometro; // copia del texto del objetivo, arriba a la derecha
-    Image pantallaRoja; // se ve mientras un vigilante ve al jugador
     Jugador jugador;
     GameObject obra;
     List<Vigilante> vigilantes = new List<Vigilante>();
@@ -68,9 +71,33 @@ public class Juego : MonoBehaviour
     void Start()
     {
         menu.SetActive(false);
+        if (cronometro != null) cronometro.gameObject.SetActive(false); // hasta que empiece la partida
+        if (Application.platform == RuntimePlatform.Android)
+        {
+            LeerUsuarioDeLaApp();
+            if (botonSalir != null) botonSalir.SetActive(true);
+        }
         // si ya ha entrado antes (vuelve del menu) no hace falta otra vez el login
         if (Api.usuario == null) panelLogin.SetActive(true);
         else StartCoroutine(CargarMuseos());
+    }
+
+    // La app de Android abre el juego con el usuario que ya ha entrado (ver MainActivity.java)
+    void LeerUsuarioDeLaApp()
+    {
+        AndroidJavaObject intent = Actividad().Call<AndroidJavaObject>("getIntent");
+        if (Api.usuario != null || !intent.Call<bool>("hasExtra", "id")) return;
+        Api.usuario = new Usuario
+        {
+            id = intent.Call<int>("getIntExtra", "id", 0),
+            nombre = intent.Call<string>("getStringExtra", "nombre"),
+            monedas = intent.Call<int>("getIntExtra", "monedas", 0)
+        };
+    }
+
+    AndroidJavaObject Actividad()
+    {
+        return new AndroidJavaClass("com.unity3d.player.UnityPlayer").GetStatic<AndroidJavaObject>("currentActivity");
     }
 
     // Boton Entrar
@@ -98,6 +125,11 @@ public class Juego : MonoBehaviour
         {
             if (codigo != 200)
             {
+                if (Application.platform == RuntimePlatform.Android && Api.usuario != null) // viene de la app: no se pide login
+                {
+                    objetivo.text = "No se puede conectar con el servidor";
+                    return;
+                }
                 panelLogin.SetActive(true);
                 mensaje.text = "No se puede conectar con el servidor";
                 return;
@@ -157,7 +189,7 @@ public class Juego : MonoBehaviour
             return;
         }
 
-        mapa.Construir(suelo, pared, caja);
+        mapa.Construir(suelo, pared, caja, puerta, puertaElectrica, cuadroDeLuz);
         Instantiate(salida, Mapa.Posicion(mapa.Buscar("S")[0]), Quaternion.identity);
         obra = Instantiate(obraPrefab, Mapa.Posicion(mapa.Buscar("O")[0]), Quaternion.identity);
         jugador = Instantiate(jugadorPrefab, Mapa.Posicion(mapa.Buscar("E")[0]), Quaternion.identity);
@@ -167,9 +199,10 @@ public class Juego : MonoBehaviour
 
         menu.SetActive(false);
         hudPartida.SetActive(true);
+        if (botonSalir != null) botonSalir.SetActive(false); // jugando no sale
         objetivo.text = "Roba " + museo.nombreObra;
-        PonerCronometro();
-        PonerPantallaRoja();
+        if (cronometro != null) cronometro.gameObject.SetActive(true);
+        PonerTiempo(0);
         inicio = Time.time;
         jugando = true;
     }
@@ -194,22 +227,31 @@ public class Juego : MonoBehaviour
         LeerBotones();
         if (!luzCortada) ActualizarLuz();
         ActualizarSospecha();
-        if (jugando) cronometro.text = Tiempo(Mathf.FloorToInt(Time.time - inicio));
+        if (jugando) PonerTiempo(Mathf.FloorToInt(Time.time - inicio));
     }
 
     void LateUpdate()
     {
         if (jugando) camara.position = jugador.transform.position - camara.forward * 11;
+        if (botonPuerta != null) botonPuerta.SetActive(PuedeUsarPuerta());
+    }
+
+    // En pausa o al terminar no, y en PC se usa la tecla E
+    bool PuedeUsarPuerta()
+    {
+        if (Application.platform != RuntimePlatform.Android) return false;
+        return jugando && !botonMenu.activeSelf && jugador.PuertaCerca() != null;
+    }
+
+    // Boton Puerta: lo mismo que la tecla E
+    public void UsarPuerta()
+    {
+        jugador.AlternarPuertas();
     }
 
     void LeerBotones()
     {
-        Vector2 direccion = Vector2.zero;
-        if (arriba.Pulsado) direccion.y += 1;
-        if (abajo.Pulsado) direccion.y -= 1;
-        if (derecha.Pulsado) direccion.x += 1;
-        if (izquierda.Pulsado) direccion.x -= 1;
-        jugador.botones = direccion;
+        if (joystick != null) jugador.botones = joystick.Direccion;
         jugador.botonSaltar = saltar.Pulsado;
     }
 
@@ -254,7 +296,7 @@ public class Juego : MonoBehaviour
             visto = false;
             tocado = false;
         }
-        pantallaRoja.enabled = visto;
+        if (pantallaRoja != null) pantallaRoja.enabled = visto;
 
         if (visto) sospecha += 1.2f * Time.deltaTime;
         else sospecha -= 0.4f * Time.deltaTime;
@@ -311,10 +353,10 @@ public class Juego : MonoBehaviour
     {
         int segundos = Mathf.RoundToInt(Time.time - inicio); // Time.time no avanza en pausa
         jugando = false;
-        pantallaRoja.enabled = false;
+        if (pantallaRoja != null) pantallaRoja.enabled = false;
         Pausar(true);
-        PonerBotonReintentar();
-        cronometro.text = Tiempo(segundos); // se queda con el tiempo que se envia
+        if (botonReintentar != null) botonReintentar.SetActive(true);
+        PonerTiempo(segundos); // se queda con el tiempo que se envia
         if (exito) objetivo.text = "¡Robo conseguido!";
         else objetivo.text = "¡Te han pillado!";
         GuardarPartida(exito, segundos);
@@ -352,55 +394,27 @@ public class Juego : MonoBehaviour
         botonMenu.SetActive(pausa);
     }
 
-    // Copia el texto del objetivo arriba a la derecha, donde no tapa nada
-    void PonerCronometro()
+    // Escribe los segundos en el cronometro en formato m:ss (75 -> "1:15")
+    void PonerTiempo(int segundos)
     {
-        cronometro = Instantiate(objetivo, objetivo.transform.parent);
-        RectTransform rect = cronometro.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(1, 1);
-        rect.anchorMax = new Vector2(1, 1);
-        rect.pivot = new Vector2(1, 1);
-        rect.anchoredPosition = new Vector2(-20, -20);
-        rect.sizeDelta = new Vector2(150, 40);
-        cronometro.alignment = TextAnchor.UpperRight;
-        cronometro.text = Tiempo(0);
+        if (cronometro != null) cronometro.text = (segundos / 60) + ":" + (segundos % 60).ToString("00");
     }
 
-    // Imagen roja transparente que ocupa toda la pantalla, escondida hasta que le ven
-    void PonerPantallaRoja()
+    // Boton Salir: cierra la actividad de Unity y le devuelve las monedas a la app
+    public void SalirDelJuego()
     {
-        pantallaRoja = new GameObject("PantallaRoja").AddComponent<Image>();
-        pantallaRoja.transform.SetParent(objetivo.canvas.transform, false);
-        pantallaRoja.transform.SetAsFirstSibling(); // detras de los textos y los botones
-        pantallaRoja.rectTransform.anchorMin = Vector2.zero;
-        pantallaRoja.rectTransform.anchorMax = Vector2.one;
-        pantallaRoja.rectTransform.sizeDelta = Vector2.zero;
-        pantallaRoja.color = new Color(1, 0, 0, 0.25f);
-        pantallaRoja.raycastTarget = false; // no bloquea los clics
-        pantallaRoja.enabled = false;
-    }
-
-    // Segundos en formato m:ss (75 -> "1:15")
-    string Tiempo(int segundos)
-    {
-        return (segundos / 60) + ":" + (segundos % 60).ToString("00");
-    }
-
-    // Copia el boton del menu debajo de el, solo al terminar (en la pausa no sale)
-    void PonerBotonReintentar()
-    {
-        GameObject copia = Instantiate(botonMenu, botonMenu.transform.parent);
-        copia.GetComponent<RectTransform>().anchoredPosition += new Vector2(0, -60);
-        copia.GetComponentInChildren<Text>().text = "Reintentar";
-
-        // la copia trae el clic de VolverAlMenu del editor: se cambia por uno nuevo
-        Button boton = copia.GetComponent<Button>();
-        boton.onClick = new Button.ButtonClickedEvent();
-        boton.onClick.AddListener(Reintentar);
+        AndroidJavaObject actividad = Actividad();
+        if (Api.usuario != null)
+        {
+            AndroidJavaObject datos = new AndroidJavaObject("android.content.Intent");
+            datos.Call<AndroidJavaObject>("putExtra", "monedas", Api.usuario.monedas);
+            actividad.Call("setResult", -1, datos); // -1 es RESULT_OK
+        }
+        actividad.Call("finish");
     }
 
     // Boton Reintentar: recarga la escena y vuelve a jugar el mismo museo
-    void Reintentar()
+    public void Reintentar()
     {
         reintento = desplegable.value;
         VolverAlMenu();

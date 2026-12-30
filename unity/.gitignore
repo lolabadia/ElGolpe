@@ -6,6 +6,7 @@
 /obj/
 /Build/
 /Builds/
+/Export/
 
 # Archivos del editor de codigo
 .vs/
